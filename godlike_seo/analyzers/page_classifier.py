@@ -34,7 +34,7 @@ class PageType(str, Enum):
 # Target explicitly private, authenticated workflows while protecting public marketing and informational pages
 APP_ROUTE_PATTERNS = re.compile(
     r"/(?:my-[a-z0-9_-]+|create-listing|edit-listing|manage-listing|"
-    r"wishlist|cart|checkout)(?:/|$|\?)|"
+    r"wishlist|cart|checkout|account|dashboard)(?:/|$|\?)|"
     r"/(?:account|profile|settings|dashboard|admin|portal)/(?:edit|manage|settings|preferences|billing|orders|bookings|inbox|notifications)(?:/|$|\?)",
     re.I,
 )

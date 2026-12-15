@@ -96,7 +96,7 @@ class AuthConfig:
                     config.auth_header = v
 
         except Exception as e:
-            logger.warning("Error reading auth file %s: %s", filepath, e)
+            logger.warning("Error reading auth file (%s)", type(e).__name__)
 
         return config
 
@@ -248,6 +248,6 @@ class AuthManager:
                     logger.warning("Login completed but no session cookies were obtained.")
 
         except Exception as e:
-            logger.error("Playwright automated login failed: %s", e)
+            logger.error("Playwright automated login failed (%s)", type(e).__name__)
 
         return self.config.cookies

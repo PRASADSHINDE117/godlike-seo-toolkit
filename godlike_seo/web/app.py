@@ -333,7 +333,7 @@ def is_safe_target_url(url: str) -> Tuple[bool, str]:
             return False, f"Unsupported scheme '{parsed.scheme}'. Only http and https are permitted."
         
         hostname = parsed.hostname
-        if not hostname:
+        if not hostname or parsed.username is not None:
             return False, "Invalid or missing hostname in target URL."
 
         # Disallow localhost/metadata names
@@ -375,7 +375,7 @@ def api_crawl():
     if not is_safe:
         return jsonify({"error": f"SSRF Protection: {err_msg}"}), 400
 
-    crawler = SEOCrawler(config=CrawlerConfig(max_pages=max_pages, max_depth=2, concurrency=5, environment=environment))
+    crawler = SEOCrawler(config=CrawlerConfig(max_pages=max(1, max_pages), max_depth=2, concurrency=5, environment=environment, enforce_public_network=True, public_only=True))
     crawl_result = asyncio.run(crawler.crawl(url))
 
     report_gen = ReportGenerator(environment=environment)
@@ -398,11 +398,7 @@ def api_crawl():
 def view_report(domain: str):
     report = REPORTS_CACHE.get(domain)
     if not report:
-        # Check if any report matches
-        if REPORTS_CACHE:
-            report = next(iter(REPORTS_CACHE.values()))
-        else:
-            return "No report found. Please run a crawl first.", 404
+        return "No report found. Please run a crawl first.", 404
 
     html_gen = HTMLReportGenerator()
     return html_gen.render(report)
@@ -416,6 +412,8 @@ def api_serp():
     country = str(payload.get("country", "in")).strip().lower()
     language = str(payload.get("language", "en")).strip().lower()
 
+    if not is_safe_target_url(target)[0]:
+        return jsonify({"error": "Public HTTP(S) target required."}), 400
     analyzer = CompetitorAnalyzer(scraper=SERPScraper(country=country, language=language))
     comp = analyzer.analyze_for_keyword(target_keyword=kw, your_url=target)
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import os
 import sys
 import warnings
@@ -41,14 +42,16 @@ from godlike_seo.reports.report_generator import ReportGenerator
 from godlike_seo.serp.competitor_analyzer import CompetitorAnalyzer
 from godlike_seo.serp.keyword_analyzer import KeywordAnalyzer
 from godlike_seo.serp.serp_scraper import SERPScraper
-from godlike_seo.decision_engine import KevDecisionEngine
+from godlike_seo.geo import geo
+from godlike_seo.dashboard import dashboard
+from godlike_seo.research import research, eligible_pages, match_page
 from godlike_seo.integrations.search_console import GoogleSearchConsoleClient
 from godlike_seo.integrations.pagespeed import PageSpeedInsightsClient
 
 console = Console()
 logging.basicConfig(level=logging.WARNING, format="%(message)s")
 
-DEFAULT_AUTH_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "user details", "user info.txt")
+
 
 
 def _load_keyword_file(filepath: str) -> list[str]:
@@ -91,8 +94,12 @@ def _load_keyword_file(filepath: str) -> list[str]:
 @click.group()
 @click.version_option(version=__version__, prog_name="godlike-seo")
 def cli():
-    """⚡ Godlike SEO Engine 3.3.2 - Minimalist, Evidence-Backed CLI for Developers & AI Agents."""
-    pass
+    """SEO audits, search visibility and keyword research for developers and agents."""
+
+
+cli.add_command(research)
+cli.add_command(geo)
+cli.add_command(dashboard)
 
 
 @cli.command()
@@ -111,7 +118,7 @@ def cli():
 @click.option("--keyword-limit", type=click.IntRange(1, 100), default=5, show_default=True, help="Maximum benchmark queries loaded from --keyword-file and --keyword.")
 @click.option("--country", default="in", show_default=True, help="Two-letter search market code (for example, in or us).")
 @click.option("--language", default="en", show_default=True, help="Search language code (for example, en).")
-@click.option("--auth-file", default=None, help="Path to credentials file (e.g. 'user details/user info.txt').")
+@click.option("--auth-file", type=click.Path(exists=True, dir_okay=False), default=None, help="Path to credentials file (e.g. 'user details/user info.txt').")
 @click.option("--login-url", default=None, help="Login page URL to authenticate via Playwright before crawling.")
 @click.option("--username", "-u", default=None, help="Login username/email.")
 @click.option("--password", "-p", default=None, help="Login password.")
@@ -143,9 +150,8 @@ def crawl(
     """Crawl a website, detect evidence-backed issues, orphaned pages, and export MD/Excel/HTML/JSON reports."""
     # Setup AuthConfig
     auth_cfg = AuthConfig()
-    target_auth_file = auth_file or (DEFAULT_AUTH_FILE if os.path.exists(DEFAULT_AUTH_FILE) else None)
-    if target_auth_file and os.path.exists(target_auth_file):
-        auth_cfg = AuthConfig.from_file(target_auth_file)
+    if auth_file:
+        auth_cfg = AuthConfig.from_file(auth_file)
 
     if login_url:
         auth_cfg.login_url = login_url
@@ -157,6 +163,10 @@ def crawl(
         auth_cfg.auth_cookie = auth_cookie
 
     has_auth = bool(auth_cfg.auth_cookie or (auth_cfg.login_url and auth_cfg.username and auth_cfg.password))
+    if has_auth and auth_cfg.login_url:
+        from urllib.parse import urlsplit
+        if urlsplit(auth_cfg.login_url)[:2] != urlsplit(url)[:2]:
+            raise click.ClickException("Use the same origin for login and authenticated crawling.")
 
     if not quiet:
         auth_msg = " [bold green](Authenticated via Playwright)[/]" if has_auth else ""
@@ -209,10 +219,12 @@ def crawl(
             console.print(f"[cyan]Benchmarking {len(unique_queries)} keyword query(s) for {country}/{language}...[/cyan]")
         scraper = SERPScraper(country=country, language=language)
         analyzer = CompetitorAnalyzer(scraper=scraper)
+        targets = eligible_pages(crawl_result.pages, url) if not has_auth else []
         for query in unique_queries:
             if not quiet:
                 console.print(f"[cyan]Scraping SERP & Competitors for query: '[bold yellow]{query}[/bold yellow]'...[/cyan]")
-            comp_analyses.append(analyzer.analyze_for_keyword(target_keyword=query, your_url=url))
+            landing, _ = match_page(query, targets)
+            comp_analyses.append(analyzer.analyze_for_keyword(target_keyword=query, your_url=landing or url))
 
     report: SEOReport = report_gen.generate_report(crawl_result, competitor_analyses=comp_analyses, environment=environment)
 
@@ -259,7 +271,7 @@ def crawl(
         console.print(rec_table)
 
     # Determine Output Directory & Base Name
-    safe_domain = report.domain.replace(".", "_") or "site"
+    safe_domain = re.sub(r"[^a-zA-Z0-9_-]", "_", report.domain) or "site"
     out_dir = output_dir or os.getcwd()
     os.makedirs(out_dir, exist_ok=True)
 
@@ -292,6 +304,7 @@ def crawl(
     if output_format in ("all", "json"):
         json_path = output if (output and output.endswith(".json")) else os.path.join(out_dir, f"seo_report_{safe_domain}.json")
         json_payload = {
+            "shared_metrics": report.shared_metrics(),
             "url": report.url,
             "domain": report.domain,
             "overall_score": report.overall_score,
@@ -332,13 +345,13 @@ def crawl(
 @cli.command()
 @click.argument("login_url")
 @click.option("--username", "-u", required=True, help="Login username/email.")
-@click.option("--password", "-p", required=True, help="Login password.")
+@click.option("--password", "-p", envvar="GODLIKE_PASSWORD", prompt=True, hide_input=True, help="Login password.")
 @click.option("--username-selector", default=None, help="CSS selector for username field.")
 @click.option("--password-selector", default=None, help="CSS selector for password field.")
 @click.option("--submit-selector", default=None, help="CSS selector for submit button.")
 def test_login(login_url: str, username: str, password: str, username_selector: Optional[str], password_selector: Optional[str], submit_selector: Optional[str]):
-    """Test automated Playwright authentication and display captured session cookies."""
-    console.print(Panel.fit(f"[bold cyan]Testing Playwright Login[/bold cyan]\nURL: {login_url}\nUser: {username}", border_style="cyan"))
+    """Test automated Playwright authentication and report the session cookie count."""
+    console.print(Panel.fit(f"[bold cyan]Testing Playwright Login[/bold cyan]", border_style="cyan"))
 
     auth_cfg = AuthConfig(
         login_url=login_url,
@@ -354,9 +367,7 @@ def test_login(login_url: str, username: str, password: str, username_selector: 
         cookies = asyncio.run(manager.perform_login())
 
     if cookies:
-        console.print(f"\n[bold green]✓ Successfully authenticated! Captured {len(cookies)} cookies:[/bold green]")
-        for k, v in cookies.items():
-            console.print(f"  • [yellow]{k}[/yellow]: {v[:40]}...")
+        console.print(f"Authenticated. Captured {len(cookies)} cookies.")
     else:
         console.print("\n[bold red]✗ Authentication failed or no session cookies captured.[/bold red]")
 
@@ -364,7 +375,7 @@ def test_login(login_url: str, username: str, password: str, username_selector: 
 @cli.command()
 @click.argument("keyword")
 @click.option("--compare", "-c", default=None, help="Your website URL to benchmark against top ranking results.")
-@click.option("--results", "-n", default=10, help="Number of search results to scrape.")
+@click.option("--results", "-n", type=click.IntRange(1, 100), default=10, help="Number of search results to scrape.")
 @click.option("--country", default="in", show_default=True, help="Two-letter search market code (for example, in or us).")
 @click.option("--language", default="en", show_default=True, help="Search language code (for example, en).")
 def serp(keyword: str, compare: Optional[str], results: int, country: str, language: str):
@@ -388,14 +399,12 @@ def serp(keyword: str, compare: Optional[str], results: int, country: str, langu
         console.print(f"\n[cyan]Benchmarking [yellow]{compare}[/yellow] against top ranking competitors...[/cyan]")
         analyzer = CompetitorAnalyzer(scraper=scraper)
         with console.status("[green]Scraping competitors and computing ranking gaps..."):
-            comp_analysis = analyzer.analyze_for_keyword(keyword, your_url=compare)
+            comp_analysis = analyzer.analyze_for_keyword(keyword, your_url=compare, serp_data=serp_data)
 
         gap_color = "green" if comp_analysis.competitive_gap_score >= 75 else ("yellow" if comp_analysis.competitive_gap_score >= 50 else "red")
-        prob_color = "green" if comp_analysis.ranking_probability_pct >= 70 else ("yellow" if comp_analysis.ranking_probability_pct >= 40 else "red")
         console.print(Panel.fit(
-            f"Your URL Position: {comp_analysis.position_label}\n"
-            f"Competitive Parity Score: [{gap_color}]{comp_analysis.competitive_gap_score}/100[/{gap_color}] ({comp_analysis.parity_status})\n"
-            f"Estimated Ranking Probability: [{prob_color}]{comp_analysis.ranking_probability_pct:.1f}%[/{prob_color}]",
+            f"Host position: {comp_analysis.position_label}\n"
+            f"Competitive Parity Score: [{gap_color}]{comp_analysis.competitive_gap_score}/100[/{gap_color}] ({comp_analysis.parity_status})",
             title="Competitor Benchmark",
             border_style="cyan",
         ))
@@ -403,7 +412,7 @@ def serp(keyword: str, compare: Optional[str], results: int, country: str, langu
         if comp_analysis.gaps:
             gap_table = Table(title="[bold yellow]Competitive Ranking Gaps & Actionable Fixes[/bold yellow]")
             gap_table.add_column("Identified Deficit", style="red")
-            gap_table.add_column("Recommended Fix to Outrank", style="green")
+            gap_table.add_column("Review suggestion", style="green")
             for g, r in zip(comp_analysis.gaps, comp_analysis.recommendations):
                 gap_table.add_row(g, r)
             console.print(gap_table)
@@ -411,7 +420,7 @@ def serp(keyword: str, compare: Optional[str], results: int, country: str, langu
 
 @cli.command()
 @click.argument("seed")
-@click.option("--limit", "-l", default=30, help="Max keywords to discover.")
+@click.option("--limit", "-l", type=click.IntRange(1, 100), default=30, help="Max keywords to discover.")
 @click.option("--country", default="in", show_default=True, help="Two-letter market code used for autocomplete suggestions.")
 @click.option("--language", default="en", show_default=True, help="Language code used for autocomplete suggestions.")
 def keywords(seed: str, limit: int, country: str, language: str):
@@ -492,14 +501,17 @@ def remediate(url: str, output: str, max_pages: int, output_format: str):
 @click.argument("site_url")
 @click.option("--days", "-d", default=28, help="Date range in days.")
 @click.option("--limit", "-l", default=50, help="Max queries to retrieve.")
-def gsc(site_url: str, days: int, limit: int):
+@click.option("--demo", is_flag=True, help="Allow clearly labelled simulated data.")
+def gsc(site_url: str, days: int, limit: int, demo: bool):
     """Google Search Console: Fetch verified impressions, clicks, CTR, and striking distance queries."""
     console.print(Panel.fit(f"[bold cyan]Google Search Console Performance Intelligence[/bold cyan]\nSite: [yellow]{site_url}[/yellow] ({days} days)", border_style="cyan"))
 
-    client = GoogleSearchConsoleClient(enable_demo_mode=True)
+    client = GoogleSearchConsoleClient(enable_demo_mode=demo)
     with console.status("[green]Fetching Google Search Console performance data..."):
         gsc_report = client.fetch_search_analytics(site_url, days=days, row_limit=limit)
 
+    if not gsc_report.queries:
+        raise click.ClickException("No verified query rows. Check credentials and property access.")
     summary_panel = (
         f"Mode: {'[yellow]Demo / Simulation (Configure GSC_ACCESS_TOKEN for live API)[/yellow]' if gsc_report.is_mock else '[green]Live Verified GSC API[/green]'}\n"
         f"Total Clicks: [bold green]{gsc_report.total_clicks:,}[/bold green] | "
@@ -542,19 +554,13 @@ def pagespeed(url: str, strategy: str):
     with console.status(f"[green]Querying Google PageSpeed Insights ({strategy})..."):
         cwv = client.run_audit(url, strategy=strategy)
 
-    status_col = "green" if cwv.overall_status == "PASS" else ("yellow" if cwv.overall_status == "NEEDS_IMPROVEMENT" else "red")
-    console.print(Panel.fit(
-        f"Lighthouse Score: [bold {status_col}]{cwv.performance_score:.0f}/100[/bold {status_col}]\n"
-        f"Core Web Vitals Assessment: [bold {status_col}]{cwv.overall_status}[/bold {status_col}] "
-        f"({'[green]Live CrUX Lab[/green]' if cwv.is_live_crux else '[yellow]Calibrated Heuristic[/yellow]'})\n\n"
-        f"• Largest Contentful Paint (LCP): [{cwv.lcp.status.lower()}]{cwv.lcp.value:.2f}{cwv.lcp.unit}[/{cwv.lcp.status.lower()}] (Threshold: ≤2.5s)\n"
-        f"• Cumulative Layout Shift (CLS): [{cwv.cls.status.lower()}]{cwv.cls.value:.3f}[/{cwv.cls.status.lower()}] (Threshold: ≤0.1)\n"
-        f"• Interaction to Next Paint (INP): [{cwv.inp.status.lower()}]{cwv.inp.value:.0f}{cwv.inp.unit}[/{cwv.inp.status.lower()}] (Threshold: ≤200ms)\n"
-        f"• First Contentful Paint (FCP): [{cwv.fcp.status.lower()}]{cwv.fcp.value:.2f}{cwv.fcp.unit}[/{cwv.fcp.status.lower()}] (Threshold: ≤1.8s)\n"
-        f"• Time to First Byte (TTFB): [{cwv.ttfb.status.lower()}]{cwv.ttfb.value:.0f}{cwv.ttfb.unit}[/{cwv.ttfb.status.lower()}] (Threshold: ≤800ms)",
-        title="Core Web Vitals Scorecard",
-        border_style=status_col,
-    ))
+    score = cwv.performance_score
+    console.print("Lighthouse score", f"{score}/100" if score is not None else "Unavailable")
+    console.print("Core Web Vitals", cwv.overall_status)
+    for name in ("lcp", "cls", "inp", "fcp", "ttfb"):
+        item = getattr(cwv, name)
+        console.print(name.upper(), f"{item.value}{item.unit}" if item.value is not None else "Unavailable",
+                      item.status, "field" if name in ("lcp", "cls", "inp") else "lab")
 
     if cwv.opportunities:
         table = Table(title="🚀 Top Performance Opportunities", show_header=True, header_style="bold yellow")

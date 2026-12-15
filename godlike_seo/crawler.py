@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import ipaddress
 import logging
 import re
 import ssl
@@ -32,8 +33,9 @@ from bs4 import BeautifulSoup
 
 try:
     import tldextract
+    _extract_domain = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=None)
 except ImportError:
-    tldextract = None
+    _extract_domain = None
 
 try:
     from fake_useragent import UserAgent
@@ -89,6 +91,29 @@ class CrawlerConfig:
     proxy: Optional[str] = None
     verify_ssl: bool = True  # P0: Certificate verification enabled by default
     environment: Optional[str] = None  # 'production', 'staging', 'development', 'unknown'
+    public_only: bool = False
+    enforce_public_network: bool = False
+
+
+class PublicConnector(aiohttp.TCPConnector):
+    """Validate the actual addresses the connector uses, including redirects and literal IPs."""
+    async def _resolve_host(self, host, port, *args, **kwargs):
+        addresses = await super()._resolve_host(host, port, *args, **kwargs)
+        for item in addresses:
+            address = ipaddress.ip_address(item["host"])
+            if not address.is_global or address.is_multicast or address.is_reserved:
+                raise ValueError("Non-public address blocked")
+        return addresses
+
+
+def check_scope(root, url):
+    origin, destination = urlparse(root), urlparse(url)
+    if (destination.scheme not in {"http", "https"} or destination.username is not None
+            or (origin.scheme == "https" and destination.scheme != "https")
+            or (origin.hostname or "").removeprefix("www.") != (destination.hostname or "").removeprefix("www.")
+            or (destination.port or (443 if destination.scheme == "https" else 80))
+            != (origin.port or (443 if destination.scheme == "https" else 80))):
+        raise ValueError("Off-site, insecure or invalid crawl target")
 
 
 class SEOCrawler:
@@ -134,12 +159,14 @@ class SEOCrawler:
         parsed = urlparse(url)
         if not parsed.netloc:
             return True
-        if tldextract:
-            ext_target = tldextract.extract(self._target_domain)
-            ext_url = tldextract.extract(parsed.netloc)
+        if self.config.public_only:
+            return parsed.netloc.lower().removeprefix("www.") == self._target_domain.lower().removeprefix("www.")
+        if _extract_domain:
+            ext_target = _extract_domain(self._target_domain)
+            ext_url = _extract_domain(parsed.netloc)
             return (ext_target.domain, ext_target.suffix) == (ext_url.domain, ext_url.suffix)
-        target_host = self._target_domain.lower().split(":")[0].lstrip("www.")
-        url_host = parsed.netloc.lower().split(":")[0].lstrip("www.")
+        target_host = self._target_domain.lower().split(":")[0].removeprefix("www.")
+        url_host = parsed.netloc.lower().split(":")[0].removeprefix("www.")
         return target_host == url_host or url_host.endswith("." + target_host)
 
     def _is_crawlable_url(self, url: str) -> bool:
@@ -147,6 +174,12 @@ class SEOCrawler:
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https"):
             return False
+
+        if self.config.public_only:
+            if (parsed.query or parsed.username is not None
+                    or parsed.netloc.lower().removeprefix("www.") != self._target_domain.lower().removeprefix("www.")
+                    or PageClassifier.classify(url)["page_type"].value != "public_content"):
+                return False
 
         path = parsed.path.lower()
         # Cloudflare and CDN security/email obfuscation helpers are not site content
@@ -208,8 +241,14 @@ class SEOCrawler:
 
         discovered_urls: Set[str] = set()
 
+        visited_maps = set()
         async def parse_sitemap_xml(sitemap_url: str):
+            if sitemap_url in visited_maps or len(visited_maps) >= 20:
+                return
+            visited_maps.add(sitemap_url)
             try:
+                if self.config.public_only or self.config.enforce_public_network:
+                    check_scope(base_url, sitemap_url)
                 async with session.get(sitemap_url, timeout=self.config.timeout_seconds) as resp:
                     if resp.status == 200:
                         content = await resp.read()
@@ -291,10 +330,10 @@ class SEOCrawler:
             meta_desc = (meta_desc_tags[0].get("content") or "").strip()
 
         # Meta robots and structured directives
-        meta_robots = ""
-        meta_robots_tag = soup.find("meta", attrs={"name": re.compile(r"^robots$", re.I)})
-        if meta_robots_tag:
-            meta_robots = meta_robots_tag.get("content", "").strip()
+        meta_robots = ", ".join(t.get("content", "").strip()
+                                for t in soup.find_all("meta", attrs={"name": re.compile(r"^robots$", re.I)}))
+        if "none" in re.split(r"[,\s]+", meta_robots.lower()):
+            meta_robots += ", noindex, nofollow"
 
         x_robots = headers.get("x-robots-tag", "").strip()
         combined_robots = f"{meta_robots}, {x_robots}".lower()
@@ -936,7 +975,8 @@ class SEOCrawler:
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.9",
         }
-        if self._auth_headers:
+        same_origin = urlparse(url)[:2] == urlparse(self._root_url)[:2]
+        if self._auth_headers and same_origin:
             headers.update(self._auth_headers)
 
         max_retries = 2
@@ -951,7 +991,8 @@ class SEOCrawler:
                     timeout=aiohttp.ClientTimeout(total=self.config.timeout_seconds),
                     proxy=self.config.proxy,
                     ssl=self.config.verify_ssl,
-                    allow_redirects=True,
+                    cookies=(self._auth_cookies or None) if same_origin else None,
+                    allow_redirects=not bool(self._auth_headers or self._auth_cookies),
                 ) as resp:
                     if resp.status in (429, 503) and attempt < max_retries:
                         retry_after_hdr = resp.headers.get("retry-after")
@@ -1060,6 +1101,17 @@ class SEOCrawler:
             if self.auth_config.headers:
                 self._auth_headers = self.auth_config.headers
 
+        connector_type = PublicConnector if self.config.enforce_public_network else aiohttp.TCPConnector
+        traces = []
+        if self.config.public_only or self.config.enforce_public_network:
+            async def guard_redirect(session, trace_ctx, params):
+                target = params.response.headers.get("Location") or params.response.headers.get("URI")
+                if target:
+                    check_scope(self._root_url, urljoin(str(params.url), target))
+            trace = aiohttp.TraceConfig()
+            trace.on_request_redirect.append(guard_redirect)
+            traces.append(trace)
+
         # P0: Cross-platform TLS verification enabled by default
         if self.config.verify_ssl:
             try:
@@ -1067,22 +1119,25 @@ class SEOCrawler:
                 ssl_ctx = ssl.create_default_context(cafile=certifi.where())
             except Exception:
                 ssl_ctx = ssl.create_default_context()
-            connector = aiohttp.TCPConnector(ssl=ssl_ctx, limit=self.config.concurrency)
+            connector = connector_type(ssl=ssl_ctx, limit=self.config.concurrency)
         else:
-            connector = aiohttp.TCPConnector(ssl=False, limit=self.config.concurrency)
+            connector = connector_type(ssl=False, limit=self.config.concurrency)
         if self.config.render_js:
             await self._init_playwright()
 
         try:
-            async with aiohttp.ClientSession(connector=connector, cookies=self._auth_cookies or None) as session:
+            async with aiohttp.ClientSession(connector=connector, trace_configs=traces) as session:
                 if self.config.respect_robots_txt:
                     await self._fetch_robots_txt(session, self._root_url)
+                    result.robots_available = self._robots_parser is not None
 
                 if self.config.parse_sitemap:
                     sitemap_list = await self._discover_sitemaps(session, self._root_url)
                     self._sitemap_urls = set(sitemap_list)
                     result.sitemap_urls = sitemap_list
 
+                if self.config.public_only and not self._is_crawlable_url(self._root_url):
+                    return result
                 await self._queue.put((self._root_url, 0))
                 self._visited_urls.add(self._root_url)
 
@@ -1217,6 +1272,8 @@ class SEOCrawler:
 
         duration = time.perf_counter() - self._start_time
         result.pages = self._crawled_pages
+        result.tls_verified = self.config.verify_ssl and any(
+            p.status_code > 0 and (p.final_url or p.url).startswith("https://") for p in result.pages)
         result.total_pages = len(self._crawled_pages)
         result.crawl_duration_seconds = round(duration, 2)
         result.link_graph = self._link_graph
@@ -1225,9 +1282,16 @@ class SEOCrawler:
         result.total_internal_links = sum(len(p.internal_links) for p in self._crawled_pages)
         result.total_external_links = sum(len(p.external_links) for p in self._crawled_pages)
         result.total_images = sum(len(p.images) for p in self._crawled_pages)
-        result.pages_discovered_count = len(self._visited_urls)
+        # URLs left outside the queue by the page or depth cap still affect coverage.
+        discovered = set(self._visited_urls)
+        for page in result.pages:
+            for link in page.internal_links:
+                candidate = normalize_url(link.href)
+                if candidate and self._is_same_domain(candidate) and self._is_crawlable_url(candidate):
+                    discovered.add(candidate)
+        result.pages_discovered_count = len(discovered)
         result.crawl_coverage_pct = round(
-            (len(self._crawled_pages) / max(1, len(self._visited_urls))) * 100.0, 1
+            (len(self._crawled_pages) / max(1, len(discovered))) * 100.0, 1
         )
         result.robots_sitemaps = list(self._robots_sitemaps)
 

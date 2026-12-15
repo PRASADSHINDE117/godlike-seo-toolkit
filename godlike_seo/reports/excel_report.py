@@ -65,14 +65,14 @@ class ExcelReportGenerator:
         # ---------------------------------------------------------------
         # TAB 1: Summary & Health
         # ---------------------------------------------------------------
-        ws_summary["A1"] = "⚡ GODLIKE SEO ENGINE 3.3.1 - AUDIT REPORT"
+        ws_summary["A1"] = "⚡ GODLIKE SEO ENGINE 3.5.0 - AUDIT REPORT"
         ws_summary["A1"].font = self.title_font
         ws_summary["A2"] = f"Target: {report.url} | Domain: {report.domain} | Generated: {report.generated_at[:19]} UTC"
         ws_summary["A2"].font = Font(name="Calibri", size=10, italic=True, color="64748B")
 
         if report.audit_status == "PASS":
             status_color = "16A34A"
-        elif report.audit_status == "STAGING_PROTECTED":
+        elif report.audit_status in ("STAGING_PROTECTED", "DEVELOPMENT_PROTECTED"):
             status_color = "2563EB"
         elif report.audit_status in ("NEEDS_REVIEW", "INSUFFICIENT_COVERAGE", "INDEXATION_WARNING", "INCONCLUSIVE"):
             status_color = "D97706"
@@ -476,7 +476,7 @@ class ExcelReportGenerator:
         ledger = getattr(report, "check_ledger", [])
         if ledger:
             ws_ledger = wb.create_sheet(title="Check Ledger")
-            headers_ledger = ["Rule ID", "Category", "Rule Title", "Status", "Affected Count", "Execution Evidence & Scope"]
+            headers_ledger = ["Rule ID", "Category", "Rule Title", "Status", "Affected Count", "Execution Evidence & Scope", "Rule Version"]
             for c_idx, h in enumerate(headers_ledger, start=1):
                 cell = ws_ledger.cell(row=1, column=c_idx, value=h)
                 cell.font = self.header_font
@@ -487,6 +487,7 @@ class ExcelReportGenerator:
                 cat_str = cr.category.value.replace("_", " ").title() if hasattr(cr.category, "value") else str(cr.category).title()
 
                 ws_ledger.cell(row=r_idx, column=1, value=cr.rule_id).font = self.bold_font
+                ws_ledger.cell(row=r_idx, column=7, value=cr.rule_version)
                 ws_ledger.cell(row=r_idx, column=2, value=cat_str)
                 ws_ledger.cell(row=r_idx, column=3, value=cr.title)
                 status_cell = ws_ledger.cell(row=r_idx, column=4, value=st)
@@ -506,7 +507,14 @@ class ExcelReportGenerator:
                 for c in range(1, 7):
                     ws_ledger.cell(row=r_idx, column=c).border = self.border
 
-            self._apply_table_styling(ws_ledger, 1, 6)
+            self._apply_table_styling(ws_ledger, 1, 7)
+
+        coverage = wb.create_sheet("Audit coverage")
+        coverage.column_dimensions["A"].width = 27
+        coverage.column_dimensions["B"].width = 32
+        coverage.append(["Metric", "Value"])
+        for k, v in report.shared_metrics().items():
+            coverage.append([k, v])
 
         Path(filepath).parent.mkdir(parents=True, exist_ok=True)
         try:

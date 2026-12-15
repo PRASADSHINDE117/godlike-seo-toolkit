@@ -125,9 +125,9 @@ class GoogleSearchConsoleClient:
                     rows = data.get("rows", [])
                     return self._process_rows(site_url, start_date, end_date, rows, is_mock=False)
                 else:
-                    logger.warning("GSC API responded with status %d: %s", resp.status_code, resp.text)
+                    logger.warning("GSC API responded with status %d", resp.status_code)
             except Exception as e:
-                logger.warning("Failed communicating with GSC API: %s", e)
+                logger.warning("GSC request failed (%s)", type(e).__name__)
 
         # Fallback to demo/mock data if no credentials or request failed
         if self.enable_demo_mode:

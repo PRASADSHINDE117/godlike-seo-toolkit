@@ -47,3 +47,22 @@ models--*/
 Thumbs.db
 .vscode/
 .idea/
+
+# Node launcher and local research inputs
+!/package.json
+node_modules/
+*.tgz
+.npmrc
+*.sqlite*
+*.db
+*.har
+auth*.json
+cookies*.json
+credentials*.json
+**/private/
+client_secret*.json
+token.json
+*.pfx
+*.p12
+*.pem
+*.key

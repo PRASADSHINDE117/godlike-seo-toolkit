@@ -1,0 +1,160 @@
+[
+  {
+    "id": "print",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://print.review.test/brochures",
+        "html": "<title>Print options</title><main><h1>Brochures</h1></main>"
+      }
+    ],
+    "labels": {
+      "MISSING_H1_TAG": false,
+      "MULTIPLE_H1_TAGS": false
+    }
+  },
+  {
+    "id": "classes",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://classes.review.test/evening",
+        "html": "<title>Evening classes</title><section><h2>Time slots</h2></section>"
+      }
+    ],
+    "labels": {
+      "MISSING_H1_TAG": true
+    }
+  },
+  {
+    "id": "office",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://office.review.test/desks",
+        "html": "<h1>Standing desks</h1><article><h1>Fixed desks</h1></article>"
+      }
+    ],
+    "labels": {
+      "MULTIPLE_H1_TAGS": true
+    }
+  },
+  {
+    "id": "train",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://train.review.test/signin",
+        "html": "<form><input type='password'></form>"
+      }
+    ],
+    "labels": {
+      "MISSING_H1_TAG": false
+    }
+  },
+  {
+    "id": "edit",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://edit.review.test/wishlist",
+        "html": "<p>Save your favourite designs</p>"
+      }
+    ],
+    "labels": {
+      "MISSING_H1_TAG": false
+    }
+  },
+  {
+    "id": "storage",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://storage.review.test/feed",
+        "html": "<h1>1</h1><h1>2</h1>"
+      }
+    ],
+    "labels": {
+      "MULTIPLE_H1_TAGS": false
+    }
+  },
+  {
+    "id": "kitchen",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://kitchen.review.test/blenders?sort=recent",
+        "html": "<title>Blenders</title><h1>Blenders</h1>"
+      }
+    ],
+    "labels": {
+      "MISSING_CANONICAL_WITH_QUERY": true
+    }
+  },
+  {
+    "id": "book",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://book.review.test/poetry",
+        "html": "<link rel='canonical' href=''><h1>Poetry</h1>"
+      }
+    ],
+    "labels": {
+      "INVALID_CANONICAL": true
+    }
+  },
+  {
+    "id": "map",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://map.review.test/tours",
+        "html": "<link rel='canonical' href='https://map.review.test/tours'><h1>Tours</h1>"
+      }
+    ],
+    "labels": {
+      "INVALID_CANONICAL": false,
+      "MISSING_CANONICAL_TAG": false
+    }
+  },
+  {
+    "id": "audio",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://audio.review.test/null/offers",
+        "html": "<h1>Audio</h1>"
+      }
+    ],
+    "labels": {
+      "MALFORMED_LOCATION_URL": true
+    }
+  },
+  {
+    "id": "board",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://board.review.test/guides/nullable",
+        "html": "<h1>Types</h1>"
+      }
+    ],
+    "labels": {
+      "MALFORMED_LOCATION_URL": false
+    }
+  },
+  {
+    "id": "garden",
+    "environment": "production",
+    "pages": [
+      {
+        "url": "https://garden.review.test/annuals",
+        "html": "<meta name='robots' content='index, nosnippet'><h1>Plants</h1>"
+      }
+    ],
+    "labels": {
+      "SEARCH_SNIPPET_BLOCKED": true
+    }
+  }
+]

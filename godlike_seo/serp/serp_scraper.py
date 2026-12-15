@@ -25,7 +25,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
-from urllib.parse import quote_plus, urlencode, urljoin, urlparse
+from urllib.parse import parse_qs, quote_plus, urlencode, urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -274,7 +274,7 @@ class SERPScraper:
             resp.raise_for_status()
             return resp.text
         except requests.RequestException as exc:
-            logger.warning("Request to %s failed: %s", url, exc)
+            logger.warning("Search request failed (%s)", type(exc).__name__)
             return None
 
     # ------------------------------------------------------------------
@@ -324,7 +324,7 @@ class SERPScraper:
 
         seen_urls: set = set()
         for block in result_blocks:
-            if position > start_position + MAX_RESULTS_PER_PAGE:
+            if position >= start_position + MAX_RESULTS_PER_PAGE:
                 break
 
             link_el = block.select_one("a[href]")
@@ -332,8 +332,13 @@ class SERPScraper:
                 continue
 
             href = link_el.get("href", "")
-            # Filter out internal Google links
-            if not href.startswith("http") or "google.com" in href:
+            if href.startswith("/url?"):
+                fields = parse_qs(urlparse(href).query)
+                href = (fields.get("q") or fields.get("url") or [""])[0]
+            parsed = urlparse(href)
+            host = parsed.hostname or ""
+            if (parsed.scheme not in {"http", "https"} or not host or parsed.username is not None
+                    or host == "google.com" or host.endswith(".google.com")):
                 continue
 
             # Deduplicate
@@ -389,18 +394,22 @@ class SERPScraper:
 
             html = self._get(GOOGLE_SEARCH_URL, params=params)
             if html is None:
-                logger.warning("Google returned no HTML for '%s' (page %d)", keyword, page_idx)
+                logger.warning("Google returned no HTML (page %d)", page_idx)
                 break
 
             # Detect blocking
             if "detected unusual traffic" in html.lower() or "captcha" in html.lower():
-                logger.warning("Google CAPTCHA / block detected for '%s'", keyword)
+                logger.warning("Google search unavailable")
                 break
 
             page_results, page_features = self._parse_google_results(
                 html, keyword, start_position=start + 1
             )
-            all_results.extend(page_results)
+            seen = {result.url for result in all_results}
+            for item in page_results:
+                if item.url not in seen:
+                    seen.add(item.url)
+                    all_results.append(item)
             if page_idx == 0:
                 features = page_features
 
@@ -429,7 +438,8 @@ class SERPScraper:
         logger.info("Falling back to Bing for '%s'", keyword)
         try:
             import base64
-            url = f"https://www.bing.com/search?q={quote_plus(keyword)}&count={self.num_results}"
+            params = {"q": keyword, "count": self.num_results, "cc": self.country, "setlang": self.language}
+            url = "https://www.bing.com/search?" + urlencode(params)
             resp = self._session.get(
                 url,
                 headers={
@@ -492,7 +502,7 @@ class SERPScraper:
             return SERPPage(keyword=keyword, results=results, source="bing")
 
         except Exception as e:
-            logger.warning("Bing scrape error for '%s': %s", keyword, e)
+            logger.warning("Bing request failed (%s)", type(e).__name__)
             return None
 
     # ------------------------------------------------------------------
@@ -505,13 +515,13 @@ class SERPScraper:
         try:
             resp = self._session.post(
                 DUCKDUCKGO_HTML_URL,
-                data={"q": keyword, "b": ""},
+                data={"q": keyword, "b": "", "kl": f"{self.country}-{self.language}"},
                 headers=self._random_headers(),
                 timeout=REQUEST_TIMEOUT,
             )
             resp.raise_for_status()
         except requests.RequestException as exc:
-            logger.warning("DuckDuckGo request failed: %s", exc)
+            logger.warning("DuckDuckGo request failed (%s)", type(exc).__name__)
             return None
 
         soup = BeautifulSoup(resp.text, "lxml")
@@ -610,7 +620,7 @@ class SERPScraper:
                     page.source,
                 )
             else:
-                logger.warning("No results obtained for '%s'", kw)
+                logger.warning("No search results obtained")
 
             if idx < total:
                 self._delay()

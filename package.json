@@ -1,0 +1,61 @@
+{
+  "name": "godlike-seo-toolkit",
+  "version": "2.1.0",
+  "description": "Site-specific keyword research, competitor analysis, technical SEO audits and GEO visibility reporting",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PRASADSHINDE117/godlike-seo-toolkit.git"
+  },
+  "bin": {
+    "godlike-seo": "bin/godlike-seo.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/godlike-seo.cjs",
+    "bin/launch.py",
+    "/requirements.txt",
+    "benchmarks/read.md",
+    "skills/godlike-seo/SKILL.md",
+    "godlike_seo/__init__.py",
+    "godlike_seo/__main__.py",
+    "godlike_seo/analyzers/__init__.py",
+    "godlike_seo/analyzers/content_analyzer.py",
+    "godlike_seo/analyzers/image_analyzer.py",
+    "godlike_seo/analyzers/issue_detector.py",
+    "godlike_seo/analyzers/link_analyzer.py",
+    "godlike_seo/analyzers/page_classifier.py",
+    "godlike_seo/analyzers/schema_validator.py",
+    "godlike_seo/analyzers/technical_analyzer.py",
+    "godlike_seo/auth.py",
+    "godlike_seo/cli.py",
+    "godlike_seo/crawler.py",
+    "godlike_seo/database.py",
+    "godlike_seo/decision_engine.py",
+    "godlike_seo/integrations/__init__.py",
+    "godlike_seo/integrations/pagespeed.py",
+    "godlike_seo/integrations/search_console.py",
+    "godlike_seo/models.py",
+    "godlike_seo/reports/__init__.py",
+    "godlike_seo/reports/excel_report.py",
+    "godlike_seo/reports/html_report.py",
+    "godlike_seo/reports/markdown_report.py",
+    "godlike_seo/reports/report_generator.py",
+    "godlike_seo/geo.py",
+    "godlike_seo/dashboard.py",
+    "benchmarks/prompts.json",
+    "godlike_seo/research.py",
+    "godlike_seo/serp/__init__.py",
+    "godlike_seo/serp/competitor_analyzer.py",
+    "godlike_seo/serp/keyword_analyzer.py",
+    "godlike_seo/serp/serp_scraper.py",
+    "godlike_seo/utils/__init__.py",
+    "godlike_seo/utils/url_normalizer.py"
+  ],
+  "scripts": {
+    "test": "python -m unittest discover -s tests",
+    "test:npx": "python benchmarks/verify_npx.py"
+  }
+}

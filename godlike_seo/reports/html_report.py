@@ -72,10 +72,10 @@ class HTMLReportGenerator:
                 <strong style="color: #EF4444;">🚨 CRITICAL RELEASE BLOCKER:</strong> {html.escape(report.status_message)}
             </div>
             """
-        elif report.audit_status == "STAGING_PROTECTED":
+        elif report.audit_status in ("STAGING_PROTECTED", "DEVELOPMENT_PROTECTED"):
             status_banner_html = f"""
             <div style="background: rgba(59, 130, 246, 0.15); border: 1px solid #3B82F6; border-radius: 8px; padding: 14px 20px; margin-bottom: 20px; color: #93C5FD; font-size: 0.92rem;">
-                <strong style="color: #60A5FA;">🛡️ STAGING ENVIRONMENT:</strong> {html.escape(report.status_message)}
+                <strong style="color: #60A5FA;">🛡️ NON-PRODUCTION ENVIRONMENT:</strong> {html.escape(report.status_message)}
             </div>
             """
         elif report.audit_status == "INSUFFICIENT_COVERAGE":
@@ -124,7 +124,7 @@ class HTMLReportGenerator:
             elif st == "skipped":
                 badge = '<span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #F59E0B; border: 1px solid #F59E0B;">SKIPPED</span>'
             elif st == "not_applicable":
-                badge = '<span class="badge" style="background: rgba(148, 163, 184, 0.15); color: #94A3B8; border: 1px solid #94A3B8;">NOT APPLICABLE</span>'
+                badge = '<span class="badge" style="background: rgba(148, 163, 184, 0.15); color: #94A3B8; border: 1px solid #94A3B8;">NOT_APPLICABLE</span>'
             else:
                 badge = f'<span class="badge">{html.escape(st.upper())}</span>'
 
@@ -133,7 +133,7 @@ class HTMLReportGenerator:
 
             ledger_rows_html += f"""
             <tr>
-                <td><code>{html.escape(item.rule_id)}</code></td>
+                <td><code>{html.escape(item.rule_id)}</code> <small>v{html.escape(item.rule_version)}</small></td>
                 <td><span style="color: #94A3B8; font-size: 0.8rem;">{html.escape(cat_str)}</span></td>
                 <td><strong>{html.escape(item.title)}</strong></td>
                 <td>{badge}</td>
@@ -168,7 +168,7 @@ class HTMLReportGenerator:
                     """
                 scoring_breakdown_html += "</ul>"
             else:
-                scoring_breakdown_html += f"<h4>{html.escape(cs.name)}</h4><p style='color: #10B981; font-size: 0.9rem;'>✓ All {cs.tests_evaluated} evaluated checks passed without deductions.</p>"
+                scoring_breakdown_html += f"<h4>{html.escape(cs.name)}</h4><p style='color: #10B981; font-size: 0.9rem;'>✓ {cs.tests_passed} of {cs.tests_evaluated} evaluated checks passed. No deductions.</p>"
 
         # Clustered Evidence Cards
         evidence_cards_html = ""
@@ -573,7 +573,7 @@ class HTMLReportGenerator:
                 <p>Diagnostic evaluation for <strong>{html.escape(report.url)}</strong></p>
             </div>
             <div>
-                <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38BDF8; padding: 6px 14px; font-size: 0.82rem;">EVIDENCE ENGINE 3.3.1</span>
+                <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38BDF8; padding: 6px 14px; font-size: 0.82rem;">EVIDENCE ENGINE 3.5.0</span>
             </div>
         </header>
 
@@ -720,6 +720,9 @@ class HTMLReportGenerator:
             </table>
         </div>
 
+        <div class="card"><h3>Audit coverage</h3><table id="audit-coverage">
+        {''.join(f'<tr><th>{k}</th><td>{html.escape(str(v))}</td></tr>' for k,v in report.shared_metrics().items())}
+        </table></div>
         <!-- Competitor Benchmark -->
         {f'<div class="card" style="margin-bottom: 25px;"><h3>🏆 SERP Intelligence & Competitor Reverse-Engineering</h3>{comp_html}</div>' if comp_html else ''}
     </div>

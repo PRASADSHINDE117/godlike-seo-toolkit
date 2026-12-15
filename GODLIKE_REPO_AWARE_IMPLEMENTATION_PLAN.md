@@ -9,6 +9,58 @@
 
 ---
 
+## Benchmark & GEO Acceptance Specification
+
+Publish three separate results with versioned inputs, denominators, history and evidence.
+
+1. **SEO accuracy** measures agreement with independently labeled findings. Report precision, recall, false-positive rate and abstention overall and by rule and page type, with counts and 95% confidence intervals. An absent denominator yields no estimate.
+2. **GEO visibility** measures observed brand mentions, citations and recommendations. Report technical eligibility and editorial quality separately. Neither demonstrates actual citations.
+3. **SEO performance** compares organic outcomes across matched periods, filters and page sets. Record deployment dates and seasonality. Keep AI-attributed visits distinct. A change in technical score cannot establish a causal effect on rankings.
+
+### Evidence and audit coverage
+
+Each check records a rule ID and version, page reference, environment, page type, timestamp or replay ID, observed value, expected behavior and evidence source. Keep redacted evidence for every finding. Distinguish production, staging and development, and public, private, authentication and utility routes. Assess intended access before raising indexation blockers. Compare HTML, headers and rendered DOM and record missing inputs.
+
+| Status | Meaning |
+| --- | --- |
+| PASS | Evidence verifies the requirement |
+| FAIL | Evidence confirms a defect |
+| SKIPPED | Check did not run, with a reason |
+| INCONCLUSIVE | Insufficient or conflicting evidence |
+| NOT_APPLICABLE | Requirement does not apply |
+
+Count analyzed, skipped, unavailable and inapplicable checks separately. Only PASS earns credit. Incomplete audits cannot receive a perfect score. Empty audits have no quality score. Require equivalent shared metrics and versioned check outcomes in JSON, XLSX, HTML and Markdown. Replay identical fixtures with pinned code, options, dependencies and model versions. Validate TLS, scope and public destinations on every redirect. Exclude credentials and private evidence from published artifacts.
+
+### Regression corpus and gates
+
+Maintain more than 100 development cases plus a separate holdout. Cover missing, multiple and dynamic H1s, meta and HTTP noindex, robots restrictions, missing, duplicate, malformed and redirecting canonicals, null and undefined routes, Unicode, spaces and plus signs. Test orphans, dead ends, redirect aliases, login, account, guide, product and category pages, cold and warm requests, retries, chains, source and rendered changes, empty and incomplete audits, export inconsistencies, invalid TLS, private destinations and credential leaks.
+
+Include Example Domain for H1 extraction and thin-content false alarms, SharePal for invalid routes, category parameters and duplicate titles versus cannibalization, and Tental for sitewide noindex, staging, route privacy, 404 context and rendering. Identify reconstructed cases explicitly. Freeze independent real-audit labels before evaluation. Exclude development pages, and retire holdouts used for tuning.
+
+| Release gate | Required evidence |
+| --- | --- |
+| Deterministic regressions | 100% pass |
+| Human-reviewed real audits | At least 95% held-out finding precision |
+| Seeded critical blockers | 100% recall |
+| Staging and private controls | Zero critical false positives |
+| Export consistency | 100% agreement on shared fields |
+
+Missing evidence leaves a gate inconclusive and blocks a benchmark-ready claim. Retain raw counts, limitations and input manifests for each release.
+
+### GEO eligibility and answer evaluation
+
+Evaluate Googlebot, Bingbot, OAI-SearchBot and GPTBot independently. Keep training permissions separate from search permissions. Check robots directives, indexability, CDN and firewall evidence, readable text, rendering, sitemaps and canonical consistency. Unknown access remains inconclusive. Do not require llms.txt, artificial chunking or special AI schema.
+
+Maintain 100–200 prompts across industries and informational, commercial, local and comparative intents. Each needs a target entity and domain, expected facts, relevant competitors and a rubric. Repeat matched prompts on ChatGPT Search, Google AI Overviews, Google AI Mode, Perplexity, Gemini and Microsoft Copilot. Record date, location, language, account state, search mode, model when known, repeat and evidence reference. Report planned, attempted and usable counts per platform. Distinguish missing answers from valid negative observations.
+
+Measure mentions, first-party citations, recommendations and competitor appearances per relevant answer. Measure citation share against all eligible citations. Check whether each cited page supports the claim and record its position and context. Verify facts against dated sources and compare repeated answers for consistency. Measure actual visits separately using analytics.
+
+### External measurements
+
+Compare Ahrefs, Semrush and Screaming Frog findings on matched crawl scope, dates and settings. Adjudicate disagreements using evidence. Measure model accuracy, unsupported claims, latency, input and output tokens, calls, cost and repeatability. Distinguish local token estimates from actual billing.
+
+Use Search Console generative AI clicks, impressions and CTR by supported page, country, device and date dimensions. Avoid query and position attribution for that scope or adding AI totals to overall totals. Track Bing AI Performance cited pages and grounding queries separately. Keep audit accuracy, measured visibility, search outcomes and release gates distinct in the dashboard.
+
 ## 0. Mission
 
 Improve the existing Godlike SEO toolkit in-place. Do not replace it with a new crawler or rewrite the project around a new framework.

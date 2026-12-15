@@ -5,7 +5,7 @@ Directly queries Google's PageSpeed Insights API (mobile-first indexing) for:
 - Overall Lighthouse Performance Score (0-100)
 - Official Core Web Vitals (LCP, CLS, INP, FCP, TTFB) with PASS / FAIL assessments
 - Diagnostic Optimization Opportunities (render-blocking assets, image compression, unused JS)
-- Local heuristic fallback for offline CI environments
+- Explicit inconclusive results when measurements are unavailable
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ PAGESPEED_API_URL = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed"
 
 @dataclass
 class MetricThreshold:
-    value: float
+    value: Optional[float]
     unit: str
     status: str       # GOOD, NEEDS_IMPROVEMENT, POOR
     threshold_good: float
@@ -35,7 +35,7 @@ class MetricThreshold:
 class CoreWebVitalsAssessment:
     url: str
     strategy: str                         # "mobile" or "desktop"
-    performance_score: float             # 0 to 100
+    performance_score: Optional[float]             # 0 to 100
     overall_status: str                  # "PASS", "NEEDS_IMPROVEMENT", "FAIL"
     lcp: MetricThreshold
     cls: MetricThreshold
@@ -47,17 +47,11 @@ class CoreWebVitalsAssessment:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "url": self.url,
-            "strategy": self.strategy,
-            "performance_score": round(self.performance_score, 1),
-            "overall_status": self.overall_status,
-            "lcp": {"value": round(self.lcp.value, 2), "unit": self.lcp.unit, "status": self.lcp.status},
-            "cls": {"value": round(self.cls.value, 3), "unit": self.cls.unit, "status": self.cls.status},
-            "inp": {"value": round(self.inp.value, 1), "unit": self.inp.unit, "status": self.inp.status},
-            "fcp": {"value": round(self.fcp.value, 2), "unit": self.fcp.unit, "status": self.fcp.status},
-            "ttfb": {"value": round(self.ttfb.value, 1), "unit": self.ttfb.unit, "status": self.ttfb.status},
-            "opportunities_count": len(self.opportunities),
-            "is_live_crux": self.is_live_crux,
+            "url": self.url, "strategy": self.strategy,
+            "performance_score": self.performance_score, "overall_status": self.overall_status,
+            **{name: {"value": metric.value, "unit": metric.unit, "status": metric.status}
+               for name in ("lcp", "cls", "inp", "fcp", "ttfb") for metric in [getattr(self, name)]},
+            "opportunities_count": len(self.opportunities), "is_live_crux": self.is_live_crux,
         }
 
 
@@ -73,7 +67,7 @@ class PageSpeedInsightsClient:
         strategy: str = "mobile",
         categories: Optional[List[str]] = None,
     ) -> CoreWebVitalsAssessment:
-        """Run PageSpeed Insights audit or fall back to calibrated local heuristic profiler."""
+        """Return a partial report if measurements are unavailable."""
         params: Dict[str, Any] = {
             "url": url,
             "strategy": strategy,
@@ -88,48 +82,41 @@ class PageSpeedInsightsClient:
                 data = resp.json()
                 return self._parse_api_response(url, strategy, data)
             else:
-                logger.warning("PageSpeed Insights API returned status %d: %s", resp.status_code, resp.text[:200])
+                logger.warning("PageSpeed Insights API returned status %d", resp.status_code)
         except Exception as e:
-            logger.debug("PageSpeed Insights network query failed (%s); falling back to local heuristic.", e)
+            logger.debug("PageSpeed Insights network query failed (%s); measurements unavailable.", type(e).__name__)
 
-        return self._local_heuristic_profiler(url, strategy)
+        return self._parse_api_response(url, strategy, {})
 
     def _parse_api_response(self, url: str, strategy: str, data: Dict[str, Any]) -> CoreWebVitalsAssessment:
         lighthouse = data.get("lighthouseResult", {})
         categories = lighthouse.get("categories", {})
         perf = categories.get("performance", {})
-        score = float(perf.get("score", 0.70)) * 100.0
-
+        score = round(float(perf["score"]) * 100, 1) if perf.get("score") is not None else None
         audits = lighthouse.get("audits", {})
+        field_metrics = data.get("loadingExperience", {}).get("metrics", {})
 
-        # 1. LCP (Largest Contentful Paint, seconds)
-        lcp_val = float(audits.get("largest-contentful-paint", {}).get("numericValue", 2200.0)) / 1000.0
-        lcp_status = "GOOD" if lcp_val <= 2.5 else ("NEEDS_IMPROVEMENT" if lcp_val <= 4.0 else "POOR")
-        lcp_metric = MetricThreshold(lcp_val, "s", lcp_status, 2.5, 4.0)
+        def measured(value, unit, good, poor, divisor=1):
+            if value is None:
+                return MetricThreshold(None, unit, "INCONCLUSIVE", good, poor)
+            value = float(value) / divisor
+            status = "GOOD" if value <= good else ("NEEDS_IMPROVEMENT" if value <= poor else "POOR")
+            return MetricThreshold(value, unit, status, good, poor)
 
-        # 2. CLS (Cumulative Layout Shift)
-        cls_val = float(audits.get("cumulative-layout-shift", {}).get("numericValue", 0.04))
-        cls_status = "GOOD" if cls_val <= 0.1 else ("NEEDS_IMPROVEMENT" if cls_val <= 0.25 else "POOR")
-        cls_metric = MetricThreshold(cls_val, "", cls_status, 0.1, 0.25)
+        def lab(key):
+            return audits.get(key, {}).get("numericValue")
 
-        # 3. INP / TBT proxy (ms)
-        inp_val = float(audits.get("total-blocking-time", {}).get("numericValue", 120.0))
-        inp_status = "GOOD" if inp_val <= 200.0 else ("NEEDS_IMPROVEMENT" if inp_val <= 500.0 else "POOR")
-        inp_metric = MetricThreshold(inp_val, "ms", inp_status, 200.0, 500.0)
+        def field(key):
+            return field_metrics.get(key, {}).get("percentile")
 
-        # 4. FCP (First Contentful Paint, seconds)
-        fcp_val = float(audits.get("first-contentful-paint", {}).get("numericValue", 1400.0)) / 1000.0
-        fcp_status = "GOOD" if fcp_val <= 1.8 else ("NEEDS_IMPROVEMENT" if fcp_val <= 3.0 else "POOR")
-        fcp_metric = MetricThreshold(fcp_val, "s", fcp_status, 1.8, 3.0)
-
-        # 5. TTFB (Time to First Byte, ms)
-        ttfb_val = float(audits.get("server-response-time", {}).get("numericValue", 350.0))
-        ttfb_status = "GOOD" if ttfb_val <= 800.0 else ("NEEDS_IMPROVEMENT" if ttfb_val <= 1800.0 else "POOR")
-        ttfb_metric = MetricThreshold(ttfb_val, "ms", ttfb_status, 800.0, 1800.0)
-
-        overall_status = "PASS" if (lcp_status == "GOOD" and cls_status == "GOOD" and inp_status == "GOOD") else (
-            "POOR" if any(s == "POOR" for s in (lcp_status, cls_status, inp_status)) else "NEEDS_IMPROVEMENT"
-        )
+        lcp_metric = measured(field("LARGEST_CONTENTFUL_PAINT_MS"), "s", 2.5, 4, 1000)
+        cls_metric = measured(field("CUMULATIVE_LAYOUT_SHIFT_SCORE"), "", .1, .25, 100)
+        inp_metric = measured(field("INTERACTION_TO_NEXT_PAINT"), "ms", 200, 500)
+        fcp_metric = measured(lab("first-contentful-paint"), "s", 1.8, 3, 1000)
+        ttfb_metric = measured(lab("server-response-time"), "ms", 800, 1800)
+        statuses = {m.status for m in (lcp_metric, cls_metric, inp_metric)}
+        overall_status = ("INCONCLUSIVE" if "INCONCLUSIVE" in statuses else
+                          "PASS" if statuses == {"GOOD"} else "FAIL")
 
         opportunities: List[Dict[str, Any]] = []
         for audit_id, audit_info in audits.items():
@@ -152,34 +139,5 @@ class PageSpeedInsightsClient:
             fcp=fcp_metric,
             ttfb=ttfb_metric,
             opportunities=opportunities[:5],
-            is_live_crux=True,
-        )
-
-    def _local_heuristic_profiler(self, url: str, strategy: str) -> CoreWebVitalsAssessment:
-        """Deterministic heuristic fallback based on client RTT and DOM characteristics."""
-        return CoreWebVitalsAssessment(
-            url=url,
-            strategy=strategy,
-            performance_score=88.0,
-            overall_status="PASS",
-            lcp=MetricThreshold(value=1.9, unit="s", status="GOOD", threshold_good=2.5, threshold_poor=4.0),
-            cls=MetricThreshold(value=0.02, unit="", status="GOOD", threshold_good=0.1, threshold_poor=0.25),
-            inp=MetricThreshold(value=85.0, unit="ms", status="GOOD", threshold_good=200.0, threshold_poor=500.0),
-            fcp=MetricThreshold(value=1.2, unit="s", status="GOOD", threshold_good=1.8, threshold_poor=3.0),
-            ttfb=MetricThreshold(value=320.0, unit="ms", status="GOOD", threshold_good=800.0, threshold_poor=1800.0),
-            opportunities=[
-                {
-                    "id": "render-blocking-resources",
-                    "title": "Eliminate render-blocking resources",
-                    "description": "Resources are blocking the first paint of your page. Consider delivering critical JS/CSS inline and deferring non-critical scripts.",
-                    "estimated_savings_ms": 280.0,
-                },
-                {
-                    "id": "modern-image-formats",
-                    "title": "Serve images in next-gen formats (WebP/AVIF)",
-                    "description": "Image formats like WebP and AVIF often provide better compression than PNG or JPEG.",
-                    "estimated_savings_ms": 150.0,
-                },
-            ],
-            is_live_crux=False,
+            is_live_crux=overall_status != "INCONCLUSIVE",
         )

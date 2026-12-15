@@ -1,4 +1,4 @@
-# Godlike SEO Engine 3.3.2 Dependencies
+# Godlike SEO Engine 3.5.0 Dependencies
 aiohttp>=3.9.0
 beautifulsoup4>=4.12.0
 lxml>=4.9.0

@@ -52,7 +52,7 @@ RULE_CATALOG = [
         "category": IssueCategory.TECHNICAL,
         "title": "HTTP Status & Crawlability",
         "description": "Verifies that all crawled URLs return clean 200 OK responses without 4xx client or 5xx server errors.",
-        "issue_ids": {"HTTP_404_INTERNAL_LINKED", "HTTP_404_RESOURCE", "HTTP_500_SERVER_ERROR", "CONNECTION_ERROR"},
+        "issue_ids": {"HTTP_404_INTERNAL_LINKED", "HTTP_404_RESOURCE", "HTTP_404_NOT_FOUND", "HTTP_500_SERVER_ERROR", "CONNECTION_ERROR"},
     },
     {
         "rule_id": "TECH-002",
@@ -66,7 +66,7 @@ RULE_CATALOG = [
         "category": IssueCategory.TECHNICAL,
         "title": "Canonical Directive Consistency",
         "description": "Ensures all indexable pages declare absolute, valid canonical URLs without conflicting tags or parameter drops.",
-        "issue_ids": {"MISSING_CANONICAL_WITH_QUERY", "RELATIVE_CANONICAL_URL", "CONFLICTING_CANONICAL_TAGS", "CANONICAL_POINTS_TO_4XX"},
+        "issue_ids": {"MISSING_CANONICAL_WITH_QUERY", "RELATIVE_CANONICAL_URL", "CONFLICTING_CANONICAL_TAGS", "INVALID_CANONICAL", "CANONICAL_POINTS_TO_5XX", "CANONICAL_POINTS_TO_NOINDEX", "CANONICAL_TARGET_LOOP", "CANONICAL_POINTS_TO_REDIRECT", "CANONICAL_POINTS_TO_4XX"},
     },
     {
         "rule_id": "TECH-004",
@@ -372,7 +372,7 @@ class ReportGenerator:
             for rule in RULE_CATALOG:
                 ledger.append(CheckResult(
                     rule_id=rule["rule_id"],
-                    rule_version="3.3",
+                    rule_version="3.5.0",
                     category=rule["category"],
                     status=CheckStatus.SKIPPED,
                     title=rule["title"],
@@ -410,6 +410,7 @@ class ReportGenerator:
                 "total_pages_crawled": len(pages),
                 "pages_discovered_count": getattr(crawl_result, "pages_discovered_count", len(pages)),
                 "crawl_coverage_pct": getattr(crawl_result, "crawl_coverage_pct", 0.0),
+                "total_tests_inconclusive": 0,
                 "total_tests_evaluated": 0,
                 "total_tests_passed": 0,
                 "total_tests_not_applicable": 0,
@@ -457,7 +458,10 @@ class ReportGenerator:
                 for h_name, h_val in p.headers.items():
                     if "environment" in h_name.lower():
                         val_lower = str(h_val).lower()
-                        if "staging" in val_lower or "candidate" in val_lower or "dev" in val_lower:
+                        if "dev" in val_lower:
+                            found_header_env = "development"
+                            break
+                        if "staging" in val_lower or "candidate" in val_lower:
                             found_header_env = "staging"
                             break
                         elif "prod" in val_lower:
@@ -496,6 +500,12 @@ class ReportGenerator:
 
         # 5. Cluster identical issues across multiple URLs
         clusters: List[IssueCluster] = self.issue_detector.cluster_issues(raw_issues)
+        classifications = {p.url: p.page_type.value for p in pages}
+        for cluster in clusters:
+            for sample in cluster.sample_evidence:
+                sample["page_type"] = classifications.get(sample.get("url"), "site")
+                sample["rule_id"] = cluster.issue_id
+                sample["rule_version"] = cluster.rule_version
 
         # 6. Build Deterministic Rule Execution Ledger
         cluster_map: Dict[str, IssueCluster] = {c.issue_id: c for c in clusters}
@@ -507,7 +517,8 @@ class ReportGenerator:
         discovered_count = getattr(crawl_result, "pages_discovered_count", len(pages))
         crawled_count = len(pages)
         coverage_pct = getattr(crawl_result, "crawl_coverage_pct", round((crawled_count / max(1, discovered_count)) * 100.0, 1))
-        is_poor_coverage = (discovered_count >= 10 and (crawled_count < 3 or coverage_pct < 30.0))
+        is_poor_coverage = (discovered_count > crawled_count or coverage_pct < 100
+                            or any(p.status_code == 0 or p.error for p in pages) or bool(crawl_result.errors))
 
         sitemap_val = getattr(crawl_result, "sitemaps_attempted", None)
         if sitemap_val is not None:
@@ -533,7 +544,7 @@ class ReportGenerator:
                 total_aff = list(dict.fromkeys([u for mc in matched_clusters for u in mc.affected_urls]))
                 ledger.append(CheckResult(
                     rule_id=r_id,
-                    rule_version="3.3.1",
+                    rule_version="3.5.0",
                     category=cat,
                     status=CheckStatus.FAIL,
                     title=r_title,
@@ -547,7 +558,7 @@ class ReportGenerator:
                 if r_id == "LINK-001" and eligible_indexable_count == 0:
                     ledger.append(CheckResult(
                         rule_id=r_id,
-                        rule_version="3.3.1",
+                        rule_version="3.5.0",
                         category=cat,
                         status=CheckStatus.NOT_APPLICABLE,
                         title=r_title,
@@ -559,7 +570,7 @@ class ReportGenerator:
                 elif r_id == "TECH-006" and not sitemap_attempted:
                     ledger.append(CheckResult(
                         rule_id=r_id,
-                        rule_version="3.3.1",
+                        rule_version="3.5.0",
                         category=cat,
                         status=CheckStatus.SKIPPED,
                         title=r_title,
@@ -571,7 +582,7 @@ class ReportGenerator:
                 elif r_id == "TECH-007" and not robots_attempted:
                     ledger.append(CheckResult(
                         rule_id=r_id,
-                        rule_version="3.3.1",
+                        rule_version="3.5.0",
                         category=cat,
                         status=CheckStatus.SKIPPED,
                         title=r_title,
@@ -580,10 +591,19 @@ class ReportGenerator:
                         affected_count=0,
                         affected_urls=[],
                     ))
+                elif r_id == "SEC-002" and not crawl_result.tls_verified:
+                    ledger.append(CheckResult(rule_id=r_id, category=cat, title=r_title,
+                        status=CheckStatus.SKIPPED, description=r_desc,
+                        evidence="No verified HTTPS connection was recorded."))
+                elif ((r_id == "TECH-006" and not crawl_result.sitemap_urls)
+                      or (r_id == "TECH-007" and not getattr(crawl_result, "robots_available", False))):
+                    ledger.append(CheckResult(rule_id=r_id, category=cat, title=r_title,
+                        status=CheckStatus.INCONCLUSIVE, description=r_desc,
+                        evidence="Discovery attempted without a usable response."))
                 elif r_id in ("CONTENT-002", "ONPAGE-002") and len(public_html_pages) < 2:
                     ledger.append(CheckResult(
                         rule_id=r_id,
-                        rule_version="3.3.1",
+                        rule_version="3.5.0",
                         category=cat,
                         status=CheckStatus.NOT_APPLICABLE,
                         title=r_title,
@@ -595,7 +615,7 @@ class ReportGenerator:
                 elif len(public_html_pages) == 0 and cat in (IssueCategory.ON_PAGE, IssueCategory.CONTENT, IssueCategory.STRUCTURED_DATA, IssueCategory.MOBILE):
                     ledger.append(CheckResult(
                         rule_id=r_id,
-                        rule_version="3.3.1",
+                        rule_version="3.5.0",
                         category=cat,
                         status=CheckStatus.NOT_APPLICABLE,
                         title=r_title,
@@ -608,7 +628,7 @@ class ReportGenerator:
                     # Requirement 4: Incomplete crawl - do not pass checks that weren't actually evaluated across the site
                     ledger.append(CheckResult(
                         rule_id=r_id,
-                        rule_version="3.3.2",
+                        rule_version="3.5.0",
                         category=cat,
                         status=CheckStatus.INCONCLUSIVE,
                         title=r_title,
@@ -620,7 +640,7 @@ class ReportGenerator:
                 else:
                     ledger.append(CheckResult(
                         rule_id=r_id,
-                        rule_version="3.3.1",
+                        rule_version="3.5.0",
                         category=cat,
                         status=CheckStatus.PASS,
                         title=r_title,
@@ -630,6 +650,10 @@ class ReportGenerator:
                         affected_urls=[],
                     ))
 
+        for check in ledger:
+            if check.status == CheckStatus.FAIL and not check.evidence.strip():
+                check.status = CheckStatus.INCONCLUSIVE
+                check.evidence = "Missing reproducible evidence. Review the associated finding."
         # 7. Group clusters by category and compute reproducible scores
         cat_clusters: Dict[IssueCategory, List[IssueCluster]] = {}
         for c in clusters:
@@ -673,7 +697,11 @@ class ReportGenerator:
             tests_na = len([r for r in cat_results if r.status == CheckStatus.NOT_APPLICABLE])
 
             status = "PASSED"
-            if tests_eval == 0 and tests_na > 0:
+            if any(r.status == CheckStatus.INCONCLUSIVE for r in cat_results):
+                status = "INCONCLUSIVE"
+            elif tests_eval == 0 and tests_skip:
+                status = "SKIPPED"
+            elif tests_eval == 0 and tests_na > 0:
                 status = "NOT_APPLICABLE"
             elif final_score < 50:
                 status = "FAILED"
@@ -710,6 +738,8 @@ class ReportGenerator:
         # Weighted Master Score
         raw_score = sum(cs.score * cs.weight for cs in category_scores.values())
         diagnostic_score = round(raw_score, 1)
+        if is_poor_coverage or any(c.status in (CheckStatus.INCONCLUSIVE, CheckStatus.SKIPPED) for c in ledger):
+            diagnostic_score = min(diagnostic_score, 99.0)
         overall_score = diagnostic_score
 
         # Release Gate Evaluation & Score Gating
@@ -760,7 +790,7 @@ class ReportGenerator:
                 )
                 overall_score = 0.0
         elif has_staging_noindex:
-            audit_status = "STAGING_PROTECTED"
+            audit_status = "DEVELOPMENT_PROTECTED" if env_intent == "development" else "STAGING_PROTECTED"
             status_message = (
                 "STAGING HOST: Sitewide 'noindex' directive is active, appropriately protecting staging inventory "
                 f"from search engine indexing. Production readiness is 0/100 while this host is non-indexable; "
@@ -790,6 +820,9 @@ class ReportGenerator:
             audit_status = "PASS"
             status_message = "All core technical, indexability, and architecture release criteria satisfied. Zero critical blockers detected."
 
+        if env_intent == "development":
+            status_message = status_message.replace("STAGING HOST", "DEVELOPMENT HOST").replace("staging inventory", "development inventory")
+
         # 8. Actionable recommendations from clusters
         recommendations: List[str] = []
         for cluster in clusters:
@@ -812,6 +845,7 @@ class ReportGenerator:
             "total_pages_crawled": len(pages),
             "pages_discovered_count": getattr(crawl_result, "pages_discovered_count", len(pages)),
             "crawl_coverage_pct": getattr(crawl_result, "crawl_coverage_pct", 100.0),
+            "total_tests_inconclusive": sum(c.status == CheckStatus.INCONCLUSIVE for c in ledger),
             "total_tests_evaluated": sum(cs.tests_evaluated for cs in category_scores.values()),
             "total_tests_passed": sum(cs.tests_passed for cs in category_scores.values()),
             "total_tests_not_applicable": sum(cs.tests_not_applicable for cs in category_scores.values()),

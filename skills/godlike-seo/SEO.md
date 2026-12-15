@@ -2,9 +2,11 @@
 name: seo-toolkit
 description: Complete guide for AI Agents to execute Godlike SEO audits, deep async site crawling, SERP scraping, competitor reverse-engineering, search intent keyword research, authenticated Playwright testing, Kev-4B secondary decision verification, and multi-format reporting (Markdown, Excel, HTML, JSON).
 argument-hint: "[crawl|serp|keywords|test-login] [options]"
-version: 3.3.0
+version: 3.4.0
 ---
 
+
+For site-aware keyword and competitor work, follow the [research v2 workflow](SKILL.md). Authentication requires explicit credentials. The reference below covers the earlier audit interface.
 # ⚡ Godlike SEO Engine 3.3: Agent Skills & Capability Guide
 
 The **Godlike SEO Toolkit** is a production-grade, evidence-based SEO audit engine, deep asynchronous web crawler, SERP competitor scraper, Kev-4B decision verification layer, and search intent research toolkit. It is built specifically for **autonomous AI agents, developers, and CI/CD pipelines**, prioritizing **diagnostic precision, zero false positives, and reproducible mathematical scoring**.
@@ -113,7 +115,7 @@ The toolkit is accessible via CLI (`python -m godlike_seo`) or directly via Pyth
 
 ### 7. Playwright Headless Authentication (`godlike_seo.auth`)
 - **Automated Login**: Locates email/username, password fields, and submit buttons using Playwright.
-- **Credentials Support**: Reads credentials from key-value text files (`user details/user info.txt`), JSON files, CLI arguments, or raw cookies.
+- **Credentials Support**: Reads credentials from key-value text files (`private/auth.json`), JSON files, CLI arguments, or raw cookies.
 - **Cookie Injection**: Extracts session cookies and injects them directly into `aiohttp` crawl sessions to audit pages behind login walls.
 
 ### 8. Multi-Format Report Engine (`godlike_seo.reports`)
@@ -150,7 +152,7 @@ python -m godlike_seo crawl <URL> [OPTIONS]
 | `--keyword-limit` | | Maximum benchmark queries from CLI/file inputs | `5` |
 | `--country` | | Search country code (`in`, `us`, etc.) | `in` |
 | `--language` | | Search language code | `en` |
-| `--auth-file` | | Path to credentials file (e.g. `user details/user info.txt`) | Auto-detect |
+| `--auth-file` | | Path to credentials file (e.g. `private/auth.json`) | Explicit only |
 | `--login-url` | | URL of the login form | `None` |
 | `--username` | `-u` | Login username or email | `None` |
 | `--password` | `-p` | Login password | `None` |
@@ -166,7 +168,7 @@ python -m godlike_seo crawl https://example.com --format all --output-dir "repor
 python -m godlike_seo crawl https://example.com --format json --quiet
 
 # 3. Authenticated Crawl Behind Login Wall
-python -m godlike_seo crawl https://example.com --auth-file "user details/user info.txt"
+python -m godlike_seo crawl https://example.com --auth-file "private/auth.json"
 
 # 4. Crawl + competitor analysis for selected rental searches in India
 python -m godlike_seo crawl https://example.com -k "camping tent on rent India" -k "camera rental Bengaluru" --country in --language en --format all
@@ -212,7 +214,7 @@ python -m godlike_seo keywords "<SEED_KEYWORD>" [OPTIONS]
 
 | Option | Flag | Description | Default |
 | :--- | :--- | :--- | :--- |
-| `--limit` | `-n` | Maximum keyword suggestions to return | `30` |
+| `--limit` | `-l` | Maximum keyword suggestions to return | `30` |
 
 #### Agent Quick Example:
 ```bash
@@ -235,7 +237,6 @@ python -m godlike_seo test-login <LOGIN_URL> [OPTIONS]
 
 | Option | Flag | Description |
 | :--- | :--- | :--- |
-| `--auth-file` | Path to credentials file (e.g. `user details/user info.txt`) |
 | `--username`, `-u` | Login username/email |
 | `--password`, `-p` | Login password |
 
@@ -344,27 +345,3 @@ When an agent is tasked with fixing issues detected by Godlike SEO 3.2, consult 
 | `KEYWORD_CANNIBALIZATION_RISK` | **MEDIUM** | Audit search intent of the competing URLs. If they serve different intents, differentiate the primary H1 and Title keywords. If intents are identical, consolidate content to the strongest URL. |
 | `OPPORTUNITY_SCHEMA_MARKUP` | **INFO** | Generate JSON-LD script block (`<script type="application/ld+json">`) with appropriate Schema.org type (`Organization`, `Product`, `Article`, `FAQPage`) and insert into `<head>`. |
 | `ORPHANED_PAGE_DETECTED` | **HIGH** | Add an internal anchor link from a relevant category hub, parent section, or blog post so search bots can traverse to this public page naturally. |
-
----
-
-## 🔒 Authenticated Crawling Credentials Format
-
-When crawling behind authentication, place user credentials in `user details/user info.txt` using either key-value or JSON syntax:
-
-**Key-Value Format:**
-```ini
-login_url = https://example.com/login
-username = user@example.com
-password = SecretPassword123
-```
-
-**JSON Format:**
-```json
-{
-  "login_url": "https://example.com/login",
-  "username": "user@example.com",
-  "password": "SecretPassword123"
-}
-```
-
-The crawler will automatically detect this file, trigger headless Playwright authentication, extract session state, and crawl protected pages.

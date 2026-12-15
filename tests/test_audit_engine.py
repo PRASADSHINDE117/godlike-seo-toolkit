@@ -1105,7 +1105,7 @@ class TestSEOAuditEngine(unittest.TestCase):
         # 1. HTML Report validation
         html_gen = HTMLReportGenerator()
         html_out = html_gen.render(report)
-        self.assertIn("EVIDENCE ENGINE 3.3.1", html_out)
+        self.assertIn("EVIDENCE ENGINE 3.5.0", html_out)
         self.assertIn("Deterministic Check Execution Ledger", html_out)
         self.assertIn("TECH-001", html_out)
         self.assertIn("RELEASE AUDIT PASSED", html_out)
@@ -1152,7 +1152,10 @@ class TestSEOAuditEngine(unittest.TestCase):
         self.assertIn(b"SSRF Protection", res.data)
 
         # 3. Keyword explorer API expands terms into structured objects
-        res = client.post("/api/keywords", json={"seed": "seo"})
+        from unittest.mock import patch
+        with patch("godlike_seo.serp.keyword_analyzer.KeywordAnalyzer._get_autocomplete_suggestions",
+                   return_value=[("seo audit", 1)]):
+            res = client.post("/api/keywords", json={"seed": "seo"})
         self.assertEqual(res.status_code, 200)
         data = res.get_json()
         self.assertIsInstance(data, list)
@@ -1310,13 +1313,13 @@ class TestSEOAuditEngine(unittest.TestCase):
         # Mock scrape page metrics to avoid live HTTP requests
         analyzer._scrape_page_metrics = lambda url, kw: None
         from godlike_seo.models import CompetitorMetrics
-        mock_your = CompetitorMetrics(domain="mybrand.com", url="https://mybrand.com/guide", word_count=1200, heading_count=6, keyword_in_title=True, keyword_in_h1=True, has_structured_data=True, response_time_ms=250.0)
-        mock_c1 = CompetitorMetrics(domain="comp1.com", url="https://comp1.com/guide", word_count=1000, heading_count=5, keyword_in_title=True, keyword_in_h1=True, has_structured_data=True, response_time_ms=300.0)
+        mock_your = CompetitorMetrics(domain="mybrand.com", url="https://mybrand.com/guide", fetch_status="fetched", word_count=1200, heading_count=6, keyword_in_title=True, keyword_in_h1=True, has_structured_data=True, response_time_ms=250.0)
+        mock_c1 = CompetitorMetrics(domain="comp1.com", url="https://comp1.com/guide", fetch_status="fetched", word_count=1000, heading_count=5, keyword_in_title=True, keyword_in_h1=True, has_structured_data=True, response_time_ms=300.0)
         analyzer._scrape_page_metrics = lambda u, kw: mock_your if "mybrand.com" in u else mock_c1
 
         analysis = analyzer.analyze_for_keyword("seo guide", your_url="https://mybrand.com/guide", max_competitors=1)
         self.assertGreaterEqual(analysis.competitive_gap_score, 80.0)
-        self.assertGreaterEqual(analysis.ranking_probability_pct, 20.0)
+        self.assertIsNone(analysis.ranking_probability_pct)
         self.assertEqual(analysis.parity_status, "HIGH_COMPETITIVE_PARITY")
 
     # Scenario 42: Google Search Console Performance Intelligence
@@ -1339,14 +1342,22 @@ class TestSEOAuditEngine(unittest.TestCase):
         from godlike_seo.integrations.pagespeed import PageSpeedInsightsClient
 
         client = PageSpeedInsightsClient()
-        cwv = client.run_audit("https://example.com")
+        from unittest.mock import patch
+        with patch("requests.get", side_effect=OSError("offline replay")):
+            cwv = client.run_audit("https://example.com")
 
-        self.assertIn(cwv.overall_status, ("PASS", "NEEDS_IMPROVEMENT", "POOR"))
-        self.assertGreater(cwv.performance_score, 0)
-        self.assertIsNotNone(cwv.lcp.value)
-        self.assertIsNotNone(cwv.cls.value)
-        self.assertIsNotNone(cwv.inp.value)
-        self.assertGreater(len(cwv.opportunities), 0)
+        self.assertEqual(cwv.overall_status, "INCONCLUSIVE")
+        self.assertIsNone(cwv.performance_score)
+        self.assertIsNone(cwv.lcp.value)
+        self.assertFalse(cwv.is_live_crux)
+        self.assertFalse(cwv.opportunities)
+        result = client._parse_api_response("https://example.com", "mobile", {
+            "lighthouseResult": {"categories": {"performance": {"score": .89}},
+                                 "audits": {"total-blocking-time": {"numericValue": 25}}},
+            "loadingExperience": {"metrics": {"INTERACTION_TO_NEXT_PAINT": {"percentile": 288}}}})
+        self.assertEqual(result.performance_score, 89)
+        self.assertEqual(result.inp.value, 288)
+        self.assertEqual(result.overall_status, "INCONCLUSIVE")
 
     # Scenario 44: AI Remediation Plan & Markdown Runbook Export
     def test_scenario_44_ai_remediation_plan_export(self):
@@ -1419,7 +1430,9 @@ class TestSEOAuditEngine(unittest.TestCase):
         report = self.report_gen.generate_report(crawl, environment="production")
 
         self.assertEqual(report.audit_status, "PASS")
-        self.assertEqual(report.overall_score, 100.0)
+        # The fixture does not run robots or sitemap discovery.
+        self.assertLess(report.overall_score, 100.0)
+        self.assertEqual(report.shared_metrics()["SKIPPED"], 3)
         self.assertEqual(len(report.all_deductions), 0)
 
     # Scenario 46: Robots.txt Disallow Interaction with Noindex (Requirement 1 & Regression)

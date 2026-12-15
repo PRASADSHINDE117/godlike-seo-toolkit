@@ -251,7 +251,7 @@ class SEOIssueDetector:
             # Detect environment intent (Requirement 4: Never infer staging from hostname alone)
             env = self.environment or "unknown"
 
-            if env == "staging":
+            if env in ("staging", "development"):
                 issues.append(SEOIssue(
                     issue_id="STAGING_ENVIRONMENT_NOINDEX_ACTIVE",
                     severity=IssueSeverity.INFORMATIONAL,
@@ -853,6 +853,13 @@ class SEOIssueDetector:
         issues = []
         pages_by_url = pages_by_url or {}
 
+        if page.canonical_state == CanonicalState.INVALID:
+            return [SEOIssue(issue_id="INVALID_CANONICAL", severity=IssueSeverity.MEDIUM,
+                             category=IssueCategory.TECHNICAL, title="Invalid canonical target",
+                             affected_url=page.url, evidence=page.canonical_raw_snippet or "Empty canonical href",
+                             observation="Canonical declaration has an empty or unsupported target.",
+                             recommendation="Set one valid canonical URL.")]
+
         # 1. Multiple Conflicting Canonicals
         if getattr(page, "canonical_state", None) == CanonicalState.MULTIPLE:
             issues.append(SEOIssue(
@@ -1132,7 +1139,7 @@ class SEOIssueDetector:
 
         if not is_intent_exempt:
             # Near-empty pages (< 25 words) are flagged as LOW; pages under 150 words receive an INFORMATIONAL opportunity
-            if page.word_count < 25:
+            if page.word_count < 25 and not (page.h1_tags and page.word_count >= 12 and page.external_links):
                 issues.append(SEOIssue(
                     issue_id="VERY_THIN_CONTENT",
                     severity=IssueSeverity.LOW,
@@ -1142,7 +1149,7 @@ class SEOIssueDetector:
                     affected_url=page.url,
                     evidence=f"Extracted plain text length: {page.word_count} words.",
                     observation=f"Extracted plain text length is {page.word_count} words.",
-                    inference="Documents with virtually zero textual substance cannot fulfill organic search intent.",
+                    inference="Review whether the page fulfills its purpose. Short reference pages may be sufficient.",
                     impact="Pages with minimal substance struggle to demonstrate search intent fulfillment or achieve topical depth.",
                     recommendation="Enrich the page with substantive descriptive text, product specifications, or FAQs.",
                     verification_step="Review content word count and depth.",

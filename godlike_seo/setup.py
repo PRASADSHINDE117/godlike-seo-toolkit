@@ -12,7 +12,7 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 
 setup(
     name="godlike-seo-toolkit",
-    version="3.3.2",
+    version="3.5.0",
     author="Godlike SEO Team",
     author_email="team@godlikeseo.dev",
     license="GPL-3.0-or-later",
@@ -23,11 +23,11 @@ setup(
     ),
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/godlike-seo/godlike-seo",
+    url="https://github.com/PRASADSHINDE117/godlike-seo-toolkit",
     project_urls={
-        "Bug Tracker": "https://github.com/godlike-seo/godlike-seo/issues",
-        "Documentation": "https://github.com/godlike-seo/godlike-seo/wiki",
-        "Source Code": "https://github.com/godlike-seo/godlike-seo",
+        "Bug Tracker": "https://github.com/PRASADSHINDE117/godlike-seo-toolkit/issues",
+        "Documentation": "https://github.com/PRASADSHINDE117/godlike-seo-toolkit/wiki",
+        "Source Code": "https://github.com/PRASADSHINDE117/godlike-seo-toolkit",
     },
     packages=find_packages(exclude=["tests", "tests.*"]),
     classifiers=[

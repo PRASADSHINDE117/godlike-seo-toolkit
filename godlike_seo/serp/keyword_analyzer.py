@@ -12,20 +12,35 @@ Features:
 
 from __future__ import annotations
 
+import unicodedata
 import difflib
-import json
 import logging
-import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
 logger = logging.getLogger(__name__)
 
 GOOGLE_SUGGEST_URL = "https://suggestqueries.google.com/complete/search"
+
+
+def normalize_query(text: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+def terms(text: str) -> list[str]:
+    """Normalize simple English plurals without substring or fuzzy entity matches."""
+    tokens = re.findall(r"[^\W_]+", normalize_query(text))
+    return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us", "is")) else w
+            for w in tokens]
+
+
+def contains_phrase(text: str, phrase: str) -> bool:
+    phrase = " ".join(terms(phrase))
+    return bool(phrase) and f" {phrase} " in " " + " ".join(terms(text)) + " "
 
 
 class SearchIntent(str, Enum):
@@ -72,6 +87,7 @@ class KeywordAnalyzer:
         self.user_agent = user_agent or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
         self.language = language
         self.country = country
+        self.suggestion_calls = 0
 
     def _get_autocomplete_suggestions(self, query: str) -> List[Tuple[str, int]]:
         """Fetch Google autocomplete suggestions with rank positions."""
@@ -96,17 +112,18 @@ class KeywordAnalyzer:
 
     def classify_intent(self, keyword: str) -> Tuple[SearchIntent, float]:
         """Classify search intent from syntactic structure and intent signals, returning (Intent, Confidence)."""
-        kw = keyword.lower().strip()
-        words = kw.split()
+        kw = normalize_query(keyword)
+        if re.match(r"^(?:how (?:to|do|does|can)|what (?:is|are)|why)\b", kw):
+            return SearchIntent.INFORMATIONAL, 0.92
 
         # 1. Local Search Intent
-        local_signals = ["near me", "nearby", "in ", "at ", "directions", "location", "hours", "open now", "city", "center", "closest", "area"]
+        local_signals = ["near me", "nearby", "directions to", "opening hours", "open now", "closest", "local", "near my location"]
         geo_suffixes = [
             " india", " bengaluru", " bangalore", " hyderabad", " mumbai", " delhi",
             " chennai", " pune", " kolkata", " ahmedabad", " coimbatore", " jaipur",
             " surat", " lucknow", " london", " nyc", " usa",
         ]
-        if any(sig in kw for sig in local_signals) or any(kw.endswith(s) for s in geo_suffixes):
+        if any(re.search(rf"\b{sig}\b", kw) for sig in local_signals) or any(kw.endswith(s) for s in geo_suffixes):
             return SearchIntent.LOCAL, 0.92
 
         # 2. Transactional Intent (Action & Acquisition verbs)
@@ -114,7 +131,7 @@ class KeywordAnalyzer:
             "buy", "purchase", "order", "price", "pricing", "cost", "cheap", "discount",
             "coupon", "promo", "deal", "deals", "quote", "booking", "book", "rent",
             "rental", "rentals", "renting", "hire", "lease", "subscription", "for sale",
-            "download", "hire", "freelance", "services",
+            "download", "sale", "freelance", "services", "subscribe",
         ]
         tx_matches = sum(1 for w in transactional_signals if re.search(rf"\b{re.escape(w)}\b", kw))
         if tx_matches > 0:
@@ -160,21 +177,21 @@ class KeywordAnalyzer:
         3. String sequence similarity (0-20 pts)
         4. Autocomplete rank decay (popularity proxy) (0-20 pts)
         """
-        seed_clean = seed.lower().strip()
-        kw_clean = keyword.lower().strip()
+        seed_clean = " ".join(terms(seed))
+        kw_clean = " ".join(terms(keyword))
 
         seed_tokens = set(seed_clean.split())
         kw_tokens = set(kw_clean.split())
 
         if not seed_tokens or not kw_tokens:
-            return 50.0
+            return 0.0
 
         # 1. Jaccard Token Overlap (up to 30 pts)
         jaccard = len(seed_tokens & kw_tokens) / len(seed_tokens | kw_tokens)
         score_jaccard = jaccard * 30.0
 
         # 2. Phrase Integrity (Contiguous seed presence, up to 30 pts)
-        score_phrase = 30.0 if seed_clean in kw_clean else (15.0 if any(t in kw_clean for t in seed_tokens) else 0.0)
+        score_phrase = 30.0 if contains_phrase(keyword, seed) else (15.0 if seed_tokens & kw_tokens else 0.0)
 
         # 3. String Sequence Similarity (up to 20 pts)
         seq_ratio = difflib.SequenceMatcher(None, seed_clean, kw_clean).ratio()
@@ -232,31 +249,25 @@ class KeywordAnalyzer:
         else:
             return "Brand Homepage or Product Login Portal"
 
-    def expand_keyword(self, seed: str, max_results: int = 40) -> List[KeywordOpportunity]:
+    def expand_keyword(self, seed: str, max_results: int = 40, *, max_calls: int = 6) -> List[KeywordOpportunity]:
         """Generate long-tail variations across questions, prepositions, and alphabet."""
-        clean_seed = seed.strip().lower()
-        discovered: Dict[str, int] = {}  # keyword -> best rank position
+        clean_seed = normalize_query(seed)
+        required = set(terms(clean_seed))
+        discovered: Dict[str, int] = {}
+        if not required or max_results < 1:
+            return []
 
-        def record(s_tuple_list):
-            for kw, rank in s_tuple_list:
-                kw_str = kw.strip().lower()
-                if kw_str and kw_str != clean_seed:
-                    if kw_str not in discovered or rank < discovered[kw_str]:
-                        discovered[kw_str] = rank
-
-        # 1. Direct suggestions
-        record(self._get_autocomplete_suggestions(clean_seed))
-
-        # 2. Question prefixes
-        question_prefixes = ["how to", "what is", "why", "best", "where to"]
-        for prefix in question_prefixes:
-            record(self._get_autocomplete_suggestions(f"{prefix} {clean_seed}"))
-
-        # 3. Alphabetical expansion
-        for letter in ["a", "b", "c", "f", "h", "m", "p", "s", "t"]:
-            if len(discovered) >= max_results * 2:
+        queries = [clean_seed] + [f"{p} {clean_seed}" for p in ("best", "how to", "where to", "what is", "why")]
+        queries.extend(f"{clean_seed} {letter}" for letter in "abcfhmpst")
+        for query in queries[:max(0, max_calls)]:
+            self.suggestion_calls += 1
+            for raw, rank in self._get_autocomplete_suggestions(query):
+                kw = normalize_query(raw)
+                if kw == clean_seed or len(kw) > 120 or not required.issubset(terms(kw)):
+                    continue
+                discovered[kw] = min(rank, discovered.get(kw, rank))
+            if len(discovered) >= max_results:
                 break
-            record(self._get_autocomplete_suggestions(f"{clean_seed} {letter}"))
 
         opportunities: List[KeywordOpportunity] = []
         for kw, best_rank in discovered.items():

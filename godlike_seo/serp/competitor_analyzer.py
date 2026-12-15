@@ -11,24 +11,58 @@ Features:
 
 from __future__ import annotations
 
+from dataclasses import replace
 import logging
 import re
 import time
-from typing import Any, Dict, List, Optional
-from urllib.parse import urlparse
+from typing import List, Optional
+from urllib.parse import urlparse, urljoin
+from godlike_seo.serp.keyword_analyzer import contains_phrase
 
-import requests
+import ipaddress
+import socket
+import urllib3
+from types import SimpleNamespace
 from bs4 import BeautifulSoup
 
 from godlike_seo.models import (
     CompetitorAnalysis,
     CompetitorMetrics,
     SERPAnalysis,
-    SERPResult,
 )
 from godlike_seo.serp.serp_scraper import SERPScraper
 
 logger = logging.getLogger(__name__)
+
+
+def fetch_public(url, headers, ca_bundle):
+    """Connect to a checked IP while retaining the original TLS and Host identity."""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username is not None:
+        raise ValueError("Unsupported competitor URL")
+    secure = parsed.scheme == "https"
+    port = parsed.port or (443 if secure else 80)
+    addresses = [ipaddress.ip_address(a[4][0]) for a in socket.getaddrinfo(
+        parsed.hostname, port, type=socket.SOCK_STREAM)]
+    if not addresses or any(not a.is_global or a.is_multicast or a.is_reserved for a in addresses):
+        raise ValueError("Non-public address blocked")
+    ip = str(addresses[0])
+    if secure:
+        pool = urllib3.HTTPSConnectionPool(ip, port, server_hostname=parsed.hostname,
+            assert_hostname=parsed.hostname, cert_reqs="CERT_REQUIRED", ca_certs=ca_bundle)
+    else:
+        pool = urllib3.HTTPConnectionPool(ip, port)
+    target = (parsed.path or "/") + ("?" + parsed.query if parsed.query else "")
+    with pool:
+        resp = pool.urlopen("GET", target, headers={**headers, "Host": parsed.netloc}, timeout=10,
+                            redirect=False, retries=False, preload_content=False)
+        try:
+            body = resp.read(4_000_001)
+            if len(body) > 4_000_000:
+                raise ValueError("Competitor response too large")
+            return SimpleNamespace(status_code=resp.status, headers=resp.headers, text=body)
+        finally:
+            resp.close()
 
 
 class CompetitorAnalyzer:
@@ -36,6 +70,8 @@ class CompetitorAnalyzer:
 
     def __init__(self, scraper: Optional[SERPScraper] = None):
         self.scraper = scraper or SERPScraper()
+        self._pages = {}
+        self.page_fetches = 0
 
     @staticmethod
     def _host(url: str) -> str:
@@ -43,10 +79,15 @@ class CompetitorAnalyzer:
 
     def _scrape_page_metrics(self, url: str, target_keyword: str) -> CompetitorMetrics:
         """Fetch a single page and calculate key on-page ranking factors."""
+        if url in self._pages:
+            metrics, body_text = self._pages[url]
+            return self._align(replace(metrics), body_text, target_keyword)
+        self.page_fetches += 1
+        body_text = ""
         parsed = urlparse(url)
         domain = parsed.netloc
 
-        metrics = CompetitorMetrics(domain=domain, url=url)
+        metrics = CompetitorMetrics(domain=domain, url=url, has_https=parsed.scheme == "https")
 
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
@@ -61,13 +102,19 @@ class CompetitorAnalyzer:
                 verify_target = True
 
             t0 = time.perf_counter()
-            resp = requests.get(url, headers=headers, timeout=10, verify=verify_target)
+            resp = fetch_public(url, headers, verify_target)
             metrics.response_time_ms = round((time.perf_counter() - t0) * 1000, 1)
             metrics.http_status_code = resp.status_code
             metrics.fetch_status = "fetched" if resp.status_code == 200 else "http_error"
 
             if resp.status_code == 200:
+                if "html" not in resp.headers.get("Content-Type", "text/html").lower():
+                    metrics.fetch_status = "non_html"
+                    return metrics
                 soup = BeautifulSoup(resp.text, "lxml")
+                if not soup.get_text(strip=True) or soup.select_one('form[action*="captcha"]'):
+                    metrics.fetch_status = "unusable"
+                    return metrics
 
                 # Title
                 title_tag = soup.find("title")
@@ -88,7 +135,7 @@ class CompetitorAnalyzer:
                 # Links
                 for a in soup.find_all("a", href=True):
                     href = a["href"]
-                    if domain in href or href.startswith("/"):
+                    if self._host(urljoin(url, href)) == self._host(url):
                         metrics.total_internal_links += 1
                     else:
                         metrics.total_external_links += 1
@@ -105,22 +152,9 @@ class CompetitorAnalyzer:
                 # Text content & Word count
                 for tag in soup(["script", "style", "noscript", "svg"]):
                     tag.decompose()
-                body_text = soup.get_text(separator=" ", strip=True)
+                body_text = (soup.body or soup).get_text(separator=" ", strip=True)
                 words = re.findall(r"\b\w+\b", body_text.lower())
                 metrics.word_count = len(words)
-
-                # Keyword analysis
-                kw_lower = target_keyword.lower().strip()
-                kw_tokens = kw_lower.split()
-
-                metrics.keyword_in_title = kw_lower in metrics.title.lower()
-                metrics.keyword_in_h1 = kw_lower in metrics.h1.lower()
-                metrics.keyword_in_meta = kw_lower in metrics.meta_description.lower()
-
-                # Keyword density
-                if words and kw_lower:
-                    kw_count = len(re.findall(re.escape(kw_lower), body_text.lower()))
-                    metrics.keyword_density = round((kw_count * len(kw_tokens) / len(words)) * 100, 2)
 
                 # Content depth proxy score (0-100)
                 depth = min(100.0, (metrics.word_count / 20.0) + (metrics.heading_count * 2.0) + (10 if metrics.has_structured_data else 0))
@@ -129,8 +163,23 @@ class CompetitorAnalyzer:
         except Exception as e:
             metrics.fetch_status = "failed"
             metrics.fetch_error = type(e).__name__
-            logger.debug("Failed scraping competitor %s: %s", url, e)
+            logger.debug("Competitor fetch failed (%s)", type(e).__name__)
 
+        # Scope cache to this run and recompute all query-dependent fields on hits.
+        if len(self._pages) < 100:
+            self._pages[url] = (replace(metrics), body_text)
+        return self._align(metrics, body_text, target_keyword)
+
+    @staticmethod
+    def _align(metrics, body_text, query):
+        metrics.keyword_in_title = contains_phrase(metrics.title, query)
+        metrics.keyword_in_h1 = contains_phrase(metrics.h1, query)
+        metrics.keyword_in_meta = contains_phrase(metrics.meta_description, query)
+        words = re.findall(r"\w+", query.casefold())
+        if metrics.word_count and words:
+            pattern = r"\b" + r"\W+".join(map(re.escape, words)) + r"\b"
+            hits = len(re.findall(pattern, body_text.casefold()))
+            metrics.keyword_density = round(100 * hits * len(words) / metrics.word_count, 2)
         return metrics
 
     def analyze_for_keyword(
@@ -138,65 +187,74 @@ class CompetitorAnalyzer:
         target_keyword: str,
         your_url: str,
         max_competitors: int = 5,
+        *, serp_data: Optional[SERPAnalysis] = None,
     ) -> CompetitorAnalysis:
         """Find top search results for the keyword and compare against your URL."""
         logger.info("Scraping SERP for '%s' to benchmark against %s", target_keyword, your_url)
-        serp_data: SERPAnalysis = self.scraper.scrape(target_keyword, num_results=max_competitors + 5)
+        if serp_data is None:
+            serp_data = self.scraper.scrape(target_keyword, num_results=max_competitors + 5)
+        elif serp_data.keyword != target_keyword:
+            raise ValueError("SERP query mismatch")
 
         your_domain = self._host(your_url)
 
         # Determine your ranking position if already in SERP
         your_position = 0
-        for item in serp_data.results:
+        for item in sorted(serp_data.results, key=lambda r: r.position):
             if self._host(item.url) == your_domain:
                 your_position = item.position
                 break
 
-        # Scrape your page
-        your_metrics = self._scrape_page_metrics(your_url, target_keyword)
-        your_metrics.position = your_position
-
-        # Scrape competitors
         competitors: List[CompetitorMetrics] = []
-        for res in serp_data.results:
-            if self._host(res.url) != your_domain and len(competitors) < max_competitors:
-                comp = self._scrape_page_metrics(res.url, target_keyword)
-                comp.position = res.position
-                competitors.append(comp)
+        seen = {your_domain}
+        candidates = []
+        for item in sorted(serp_data.results, key=lambda r: r.position):
+            host = self._host(item.url)
+            parsed = urlparse(item.url)
+            if host and host not in seen and parsed.scheme in ("https", "http") and parsed.username is None:
+                candidates.append(item)
+                seen.add(host)
 
-        # Gap analysis and recommendations
         gaps: List[str] = []
         recommendations: List[str] = []
+        your_metrics = CompetitorMetrics(domain=your_domain, url=your_url, position=your_position)
+        if candidates and max_competitors > 0 and serp_data.search_engine != "unavailable":
+            your_metrics = self._scrape_page_metrics(your_url, target_keyword)
+            your_metrics.position = your_position
+            if your_metrics.fetch_status == "fetched":
+                for item in candidates[:max_competitors + 2]:
+                    comp = self._scrape_page_metrics(item.url, target_keyword)
+                    if comp.fetch_status != "fetched":
+                        continue
+                    comp.position = item.position
+                    competitors.append(comp)
+                    if len(competitors) >= max_competitors:
+                        break
 
-        if not competitors or serp_data.search_engine == "unavailable":
-            gaps.append(
-                "SERP Scraping Blocked or Rate-Limited: Competitor comparison could not obtain organic search results. "
-                "Search engines may have presented anti-bot challenges or HTTP 429 rate limits."
-            )
-            recommendations.append(
-                "Configure a rotating proxy in CrawlerConfig or integrate Google Search Console API for official impressions and ranking positions."
-            )
+        if not competitors:
+            reason = ("Search results unavailable" if not serp_data.results else
+                      "No distinct competitors captured" if not candidates else
+                      "Target page unavailable" if your_metrics.fetch_status != "fetched" else
+                      "No usable competitor pages")
             return CompetitorAnalysis(
-                keyword=target_keyword,
-                your_url=your_url,
-                your_position=your_position,
-                your_metrics=your_metrics,
-                competitors=[],
-                gaps=gaps,
-                recommendations=recommendations,
-                competitive_gap_score=0.0,
-                ranking_probability_pct=0.0,
-                parity_status="INCONCLUSIVE",
-                search_engine=serp_data.search_engine,
-                search_language=serp_data.search_language,
-                search_country=serp_data.search_country,
-                serp_results=[],
+                keyword=target_keyword, your_url=your_url, your_position=your_position,
+                your_metrics=your_metrics, gaps=[reason],
+                recommendations=["Check search and fetch availability before drawing comparisons."],
+                parity_status="INCONCLUSIVE", search_engine=serp_data.search_engine,
+                search_language=serp_data.search_language, search_country=serp_data.search_country,
+                serp_results=serp_data.results, serp_retrieved_at=serp_data.retrieved_at,
             )
 
         avg_comp_words = sum(c.word_count for c in competitors) / max(1, len(competitors))
         avg_comp_headings = sum(c.heading_count for c in competitors) / max(1, len(competitors))
         schema_count = sum(1 for c in competitors if c.has_structured_data)
         n_comp = len(competitors)
+
+        for attribute, label in (("keyword_in_title", "title"), ("keyword_in_h1", "H1")):
+            count = sum(getattr(c, attribute) for c in competitors)
+            if count and not getattr(your_metrics, attribute):
+                gaps.append(f"{count}/{n_comp} competitors mention '{target_keyword}' in the {label}.")
+                recommendations.append(f"Review the {label} for a natural description of this search intent.")
 
         # 1. Word Count Comparison (Advisory Heuristic)
         if your_metrics.word_count < avg_comp_words * 0.75:
@@ -207,23 +265,9 @@ class CompetitorAnalyzer:
                 "Note: Word count is not a direct Google ranking factor; review whether competitors answer related sub-topics, FAQs, or intent facets that your page omits."
             )
 
-        # 2. Keyword in Title
-        if not your_metrics.keyword_in_title:
-            gaps.append(f"Title Optimization Gap: Target keyword '{target_keyword}' missing from your <title> tag.")
-            recommendations.append(
-                f"Place '{target_keyword}' prominently at the beginning of your <title> tag for topical clarity."
-            )
-
-        # 3. Keyword in H1
-        if not your_metrics.keyword_in_h1:
-            gaps.append(f"H1 Header Gap: Target keyword '{target_keyword}' is missing from your H1 heading.")
-            recommendations.append(
-                f"Include '{target_keyword}' directly in your single main H1 heading to confirm page subject."
-            )
-
         # 4. Heading structure
         if your_metrics.heading_count < avg_comp_headings * 0.6:
-            gaps.append(f"Content Structure Observation (n={n_comp}): Competitors use {avg_comp_headings:.1f} subheadings (H2/H3) on average, vs {your_metrics.heading_count} on your page.")
+            gaps.append(f"Content Structure Observation (n={n_comp}): Competitors use {avg_comp_headings:.1f} headings (H1-H6) on average, vs {your_metrics.heading_count} on your page.")
             recommendations.append(
                 "Consider breaking your content into organized sub-topics with descriptive H2 and H3 subheadings for scannability."
             )
@@ -257,20 +301,6 @@ class CompetitorAnalyzer:
 
         parity_score = round(min(100.0, max(10.0, score_content + score_kw + score_schema + score_speed + score_tech)), 1)
 
-        # Calibrated Ranking Probability (0-100%):
-        if your_position in (1, 2, 3):
-            base_prob = 85.0
-        elif your_position <= 10 and your_position > 0:
-            base_prob = 65.0
-        elif your_position <= 20 and your_position > 0:
-            base_prob = 40.0
-        else:
-            base_prob = 20.0
-
-        # Adjust based on on-page parity delta from neutral baseline (70)
-        parity_delta = (parity_score - 70.0) * 0.35
-        ranking_prob = min(95.0, max(5.0, round(base_prob + parity_delta, 1)))
-
         parity_status = "HIGH_COMPETITIVE_PARITY" if parity_score >= 80 else ("MODERATE_PARITY" if parity_score >= 60 else "NEEDS_OPTIMIZATION")
 
         return CompetitorAnalysis(
@@ -282,7 +312,6 @@ class CompetitorAnalyzer:
             gaps=gaps,
             recommendations=recommendations,
             competitive_gap_score=parity_score,
-            ranking_probability_pct=ranking_prob,
             parity_status=parity_status,
             search_engine=serp_data.search_engine,
             search_language=serp_data.search_language,

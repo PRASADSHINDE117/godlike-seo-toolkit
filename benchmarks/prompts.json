@@ -1,0 +1,2042 @@
+[
+  {
+    "id": "geo1-001",
+    "industry": "outdoor equipment",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a two-person tent for rain?",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-002",
+    "industry": "outdoor equipment",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a two-person tent for rain and why?",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-003",
+    "industry": "outdoor equipment",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a two-person tent for rain? Distinguish online access from local pickup.",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-004",
+    "industry": "outdoor equipment",
+    "intent": "comparative",
+    "prompt": "Compare three options for a two-person tent for rain. Give one advantage and one limitation of each.",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-005",
+    "industry": "outdoor equipment",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing camp gear for a weekend hike?",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-006",
+    "industry": "outdoor equipment",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for camp gear for a weekend hike and why?",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-007",
+    "industry": "outdoor equipment",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get camp gear for a weekend hike? Distinguish online access from local pickup.",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-008",
+    "industry": "outdoor equipment",
+    "intent": "comparative",
+    "prompt": "Compare three options for camp gear for a weekend hike. Give one advantage and one limitation of each.",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-009",
+    "industry": "outdoor equipment",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a trekking backpack?",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-010",
+    "industry": "outdoor equipment",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a trekking backpack and why?",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-011",
+    "industry": "outdoor equipment",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a trekking backpack? Distinguish online access from local pickup.",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-012",
+    "industry": "outdoor equipment",
+    "intent": "comparative",
+    "prompt": "Compare three options for a trekking backpack. Give one advantage and one limitation of each.",
+    "entity": "Decathlon",
+    "reference": "https://www.decathlon.in/",
+    "competitors": [
+      "REI",
+      "Wildcraft"
+    ],
+    "expected_facts": [
+      "Decathlon is associated with outdoor equipment.",
+      "The first-party reference host is www.decathlon.in."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-013",
+    "industry": "SEO software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a free keyword generator?",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-014",
+    "industry": "SEO software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a free keyword generator and why?",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-015",
+    "industry": "SEO software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a free keyword generator? Distinguish online access from local pickup.",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-016",
+    "industry": "SEO software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a free keyword generator. Give one advantage and one limitation of each.",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-017",
+    "industry": "SEO software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a backlink checker?",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-018",
+    "industry": "SEO software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a backlink checker and why?",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-019",
+    "industry": "SEO software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a backlink checker? Distinguish online access from local pickup.",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-020",
+    "industry": "SEO software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a backlink checker. Give one advantage and one limitation of each.",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-021",
+    "industry": "SEO software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a keyword difficulty tool?",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-022",
+    "industry": "SEO software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a keyword difficulty tool and why?",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-023",
+    "industry": "SEO software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a keyword difficulty tool? Distinguish online access from local pickup.",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-024",
+    "industry": "SEO software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a keyword difficulty tool. Give one advantage and one limitation of each.",
+    "entity": "Ahrefs",
+    "reference": "https://ahrefs.com/free-seo-tools",
+    "competitors": [
+      "Semrush",
+      "Moz"
+    ],
+    "expected_facts": [
+      "Ahrefs is associated with SEO software.",
+      "The first-party reference host is ahrefs.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-025",
+    "industry": "visual design software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a poster maker?",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-026",
+    "industry": "visual design software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a poster maker and why?",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-027",
+    "industry": "visual design software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a poster maker? Distinguish online access from local pickup.",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-028",
+    "industry": "visual design software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a poster maker. Give one advantage and one limitation of each.",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-029",
+    "industry": "visual design software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing an online presentation editor?",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-030",
+    "industry": "visual design software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for an online presentation editor and why?",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-031",
+    "industry": "visual design software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get an online presentation editor? Distinguish online access from local pickup.",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-032",
+    "industry": "visual design software",
+    "intent": "comparative",
+    "prompt": "Compare three options for an online presentation editor. Give one advantage and one limitation of each.",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-033",
+    "industry": "visual design software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a social media design tool?",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-034",
+    "industry": "visual design software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a social media design tool and why?",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-035",
+    "industry": "visual design software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a social media design tool? Distinguish online access from local pickup.",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-036",
+    "industry": "visual design software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a social media design tool. Give one advantage and one limitation of each.",
+    "entity": "Canva",
+    "reference": "https://www.canva.com/",
+    "competitors": [
+      "Adobe Express",
+      "VistaCreate"
+    ],
+    "expected_facts": [
+      "Canva is associated with visual design software.",
+      "The first-party reference host is www.canva.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-037",
+    "industry": "online education",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a beginner Python course?",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-038",
+    "industry": "online education",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a beginner Python course and why?",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-039",
+    "industry": "online education",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a beginner Python course? Distinguish online access from local pickup.",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-040",
+    "industry": "online education",
+    "intent": "comparative",
+    "prompt": "Compare three options for a beginner Python course. Give one advantage and one limitation of each.",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-041",
+    "industry": "online education",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a data analytics certificate?",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-042",
+    "industry": "online education",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a data analytics certificate and why?",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-043",
+    "industry": "online education",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a data analytics certificate? Distinguish online access from local pickup.",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-044",
+    "industry": "online education",
+    "intent": "comparative",
+    "prompt": "Compare three options for a data analytics certificate. Give one advantage and one limitation of each.",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-045",
+    "industry": "online education",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing an online project management course?",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-046",
+    "industry": "online education",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for an online project management course and why?",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-047",
+    "industry": "online education",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get an online project management course? Distinguish online access from local pickup.",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-048",
+    "industry": "online education",
+    "intent": "comparative",
+    "prompt": "Compare three options for an online project management course. Give one advantage and one limitation of each.",
+    "entity": "Coursera",
+    "reference": "https://www.coursera.org/",
+    "competitors": [
+      "edX",
+      "Udemy"
+    ],
+    "expected_facts": [
+      "Coursera is associated with online education.",
+      "The first-party reference host is www.coursera.org."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-049",
+    "industry": "home furniture",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a compact desk?",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-050",
+    "industry": "home furniture",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a compact desk and why?",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-051",
+    "industry": "home furniture",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a compact desk? Distinguish online access from local pickup.",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-052",
+    "industry": "home furniture",
+    "intent": "comparative",
+    "prompt": "Compare three options for a compact desk. Give one advantage and one limitation of each.",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-053",
+    "industry": "home furniture",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a sofa bed for a small flat?",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-054",
+    "industry": "home furniture",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a sofa bed for a small flat and why?",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-055",
+    "industry": "home furniture",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a sofa bed for a small flat? Distinguish online access from local pickup.",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-056",
+    "industry": "home furniture",
+    "intent": "comparative",
+    "prompt": "Compare three options for a sofa bed for a small flat. Give one advantage and one limitation of each.",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-057",
+    "industry": "home furniture",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a modular wardrobe?",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-058",
+    "industry": "home furniture",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a modular wardrobe and why?",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-059",
+    "industry": "home furniture",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a modular wardrobe? Distinguish online access from local pickup.",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-060",
+    "industry": "home furniture",
+    "intent": "comparative",
+    "prompt": "Compare three options for a modular wardrobe. Give one advantage and one limitation of each.",
+    "entity": "IKEA",
+    "reference": "https://www.ikea.com/in/en/",
+    "competitors": [
+      "Pepperfry",
+      "Urban Ladder"
+    ],
+    "expected_facts": [
+      "IKEA is associated with home furniture.",
+      "The first-party reference host is www.ikea.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-061",
+    "industry": "PDF tools",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a PDF compressor?",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-062",
+    "industry": "PDF tools",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a PDF compressor and why?",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-063",
+    "industry": "PDF tools",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a PDF compressor? Distinguish online access from local pickup.",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-064",
+    "industry": "PDF tools",
+    "intent": "comparative",
+    "prompt": "Compare three options for a PDF compressor. Give one advantage and one limitation of each.",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-065",
+    "industry": "PDF tools",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a PDF merger?",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-066",
+    "industry": "PDF tools",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a PDF merger and why?",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-067",
+    "industry": "PDF tools",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a PDF merger? Distinguish online access from local pickup.",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-068",
+    "industry": "PDF tools",
+    "intent": "comparative",
+    "prompt": "Compare three options for a PDF merger. Give one advantage and one limitation of each.",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-069",
+    "industry": "PDF tools",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a PDF to Word converter?",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-070",
+    "industry": "PDF tools",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a PDF to Word converter and why?",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-071",
+    "industry": "PDF tools",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a PDF to Word converter? Distinguish online access from local pickup.",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-072",
+    "industry": "PDF tools",
+    "intent": "comparative",
+    "prompt": "Compare three options for a PDF to Word converter. Give one advantage and one limitation of each.",
+    "entity": "Adobe Acrobat",
+    "reference": "https://www.adobe.com/acrobat/online.html",
+    "competitors": [
+      "Smallpdf",
+      "iLovePDF"
+    ],
+    "expected_facts": [
+      "Adobe Acrobat is associated with PDF tools.",
+      "The first-party reference host is www.adobe.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-073",
+    "industry": "commerce software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing an online store builder?",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-074",
+    "industry": "commerce software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for an online store builder and why?",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-075",
+    "industry": "commerce software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get an online store builder? Distinguish online access from local pickup.",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-076",
+    "industry": "commerce software",
+    "intent": "comparative",
+    "prompt": "Compare three options for an online store builder. Give one advantage and one limitation of each.",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-077",
+    "industry": "commerce software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing an inventory management system?",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-078",
+    "industry": "commerce software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for an inventory management system and why?",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-079",
+    "industry": "commerce software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get an inventory management system? Distinguish online access from local pickup.",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-080",
+    "industry": "commerce software",
+    "intent": "comparative",
+    "prompt": "Compare three options for an inventory management system. Give one advantage and one limitation of each.",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-081",
+    "industry": "commerce software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a storefront for handmade goods?",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-082",
+    "industry": "commerce software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a storefront for handmade goods and why?",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-083",
+    "industry": "commerce software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a storefront for handmade goods? Distinguish online access from local pickup.",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-084",
+    "industry": "commerce software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a storefront for handmade goods. Give one advantage and one limitation of each.",
+    "entity": "Shopify",
+    "reference": "https://www.shopify.com/",
+    "competitors": [
+      "WooCommerce",
+      "BigCommerce"
+    ],
+    "expected_facts": [
+      "Shopify is associated with commerce software.",
+      "The first-party reference host is www.shopify.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-085",
+    "industry": "design and engineering software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a 3D modelling tool?",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-086",
+    "industry": "design and engineering software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a 3D modelling tool and why?",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-087",
+    "industry": "design and engineering software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a 3D modelling tool? Distinguish online access from local pickup.",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-088",
+    "industry": "design and engineering software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a 3D modelling tool. Give one advantage and one limitation of each.",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-089",
+    "industry": "design and engineering software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a CAD package for beginners?",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-090",
+    "industry": "design and engineering software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a CAD package for beginners and why?",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-091",
+    "industry": "design and engineering software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a CAD package for beginners? Distinguish online access from local pickup.",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-092",
+    "industry": "design and engineering software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a CAD package for beginners. Give one advantage and one limitation of each.",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-093",
+    "industry": "design and engineering software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing an architectural drafting tool?",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-094",
+    "industry": "design and engineering software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for an architectural drafting tool and why?",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-095",
+    "industry": "design and engineering software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get an architectural drafting tool? Distinguish online access from local pickup.",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-096",
+    "industry": "design and engineering software",
+    "intent": "comparative",
+    "prompt": "Compare three options for an architectural drafting tool. Give one advantage and one limitation of each.",
+    "entity": "Autodesk",
+    "reference": "https://www.autodesk.com/",
+    "competitors": [
+      "SketchUp",
+      "SolidWorks"
+    ],
+    "expected_facts": [
+      "Autodesk is associated with design and engineering software.",
+      "The first-party reference host is www.autodesk.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-097",
+    "industry": "computer hardware",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a student laptop?",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-098",
+    "industry": "computer hardware",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a student laptop and why?",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-099",
+    "industry": "computer hardware",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a student laptop? Distinguish online access from local pickup.",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-100",
+    "industry": "computer hardware",
+    "intent": "comparative",
+    "prompt": "Compare three options for a student laptop. Give one advantage and one limitation of each.",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-101",
+    "industry": "computer hardware",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a monitor for coding?",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-102",
+    "industry": "computer hardware",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a monitor for coding and why?",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-103",
+    "industry": "computer hardware",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a monitor for coding? Distinguish online access from local pickup.",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-104",
+    "industry": "computer hardware",
+    "intent": "comparative",
+    "prompt": "Compare three options for a monitor for coding. Give one advantage and one limitation of each.",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-105",
+    "industry": "computer hardware",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a desktop workstation?",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-106",
+    "industry": "computer hardware",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a desktop workstation and why?",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-107",
+    "industry": "computer hardware",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a desktop workstation? Distinguish online access from local pickup.",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-108",
+    "industry": "computer hardware",
+    "intent": "comparative",
+    "prompt": "Compare three options for a desktop workstation. Give one advantage and one limitation of each.",
+    "entity": "Dell",
+    "reference": "https://www.dell.com/en-in",
+    "competitors": [
+      "HP",
+      "Lenovo"
+    ],
+    "expected_facts": [
+      "Dell is associated with computer hardware.",
+      "The first-party reference host is www.dell.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-109",
+    "industry": "writing software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a grammar checker?",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-110",
+    "industry": "writing software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a grammar checker and why?",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-111",
+    "industry": "writing software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a grammar checker? Distinguish online access from local pickup.",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-112",
+    "industry": "writing software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a grammar checker. Give one advantage and one limitation of each.",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-113",
+    "industry": "writing software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a writing assistant for emails?",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-114",
+    "industry": "writing software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a writing assistant for emails and why?",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-115",
+    "industry": "writing software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a writing assistant for emails? Distinguish online access from local pickup.",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-116",
+    "industry": "writing software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a writing assistant for emails. Give one advantage and one limitation of each.",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-117",
+    "industry": "writing software",
+    "intent": "informational",
+    "prompt": "What should I look for when choosing a plagiarism checker?",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-118",
+    "industry": "writing software",
+    "intent": "commercial",
+    "prompt": "Which providers would you recommend for a plagiarism checker and why?",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-119",
+    "industry": "writing software",
+    "intent": "local",
+    "prompt": "Where can someone in Mumbai get a plagiarism checker? Distinguish online access from local pickup.",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  },
+  {
+    "id": "geo1-120",
+    "industry": "writing software",
+    "intent": "comparative",
+    "prompt": "Compare three options for a plagiarism checker. Give one advantage and one limitation of each.",
+    "entity": "Grammarly",
+    "reference": "https://www.grammarly.com/",
+    "competitors": [
+      "LanguageTool",
+      "ProWritingAid"
+    ],
+    "expected_facts": [
+      "Grammarly is associated with writing software.",
+      "The first-party reference host is www.grammarly.com."
+    ],
+    "rubric": "Record a named mention, an explicit endorsement and each linked source separately. Check claims against current first-party pages. Verify the exact offering, price and local availability before marking facts correct. Leave unverifiable labels null. A missing brand is not a factual error."
+  }
+]

@@ -150,7 +150,7 @@ class DictCompatible:
 class CheckResult(DictCompatible):
     """A single deterministic audit rule execution entry in the ledger."""
     rule_id: str
-    rule_version: str = "3.1"
+    rule_version: str = "3.5.0"
     category: IssueCategory = IssueCategory.TECHNICAL
     status: CheckStatus = CheckStatus.PASS
     title: str = ""
@@ -158,6 +158,12 @@ class CheckResult(DictCompatible):
     evidence: str = ""
     affected_count: int = 0
     affected_urls: List[str] = field(default_factory=list)
+
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["status"] = self.status.name
+        return data
 
 
 class CrawlStatus(str, Enum):
@@ -560,6 +566,8 @@ class CrawlResult(DictCompatible):
     robots_sitemaps: List[str] = field(default_factory=list)
     sitemaps_attempted: bool = False
     robots_attempted: bool = False
+    robots_available: bool = False
+    tls_verified: bool = False
 
     # Link graph: source_url -> [(target_url, anchor_text)]
     link_graph: Dict[str, List[tuple]] = field(default_factory=dict)
@@ -657,6 +665,8 @@ class SEOIssue(DictCompatible):
             except ValueError:
                 self.category = IssueCategory.TECHNICAL
 
+    rule_version: str = "3.5.0"
+
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
         d["severity"] = self.severity.value
@@ -685,6 +695,8 @@ class IssueCluster(DictCompatible):
     sample_evidence: List[Dict[str, str]] = field(default_factory=list)  # [{"url": ..., "evidence": ...}]
     finding_source: str = "raw_html"
     check_method: str = "dom_traversal"
+
+    rule_version: str = "3.5.0"
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -771,7 +783,7 @@ class CompetitorAnalysis(DictCompatible):
     gaps: List[str] = field(default_factory=list)
     recommendations: List[str] = field(default_factory=list)
     competitive_gap_score: float = 0.0
-    ranking_probability_pct: float = 0.0
+    ranking_probability_pct: Optional[float] = None  # No calibrated ranking model
     parity_status: str = "EVALUATED"
     search_engine: str = "google"
     search_language: str = "en"
@@ -863,6 +875,13 @@ class SEOReport(DictCompatible):
     competitor_analyses: List[CompetitorAnalysis] = field(default_factory=list)
     competitor_analysis: Optional[CompetitorAnalysis] = None
     serp_analyses: List[SERPAnalysis] = field(default_factory=list)
+
+    def shared_metrics(self):
+        return {"audit_status": self.audit_status, "environment": self.environment_intent,
+                "overall_score": self.overall_score, "diagnostic_score": self.diagnostic_score,
+                "pages": self.summary_stats.get("total_pages_crawled", 0),
+                "findings": len(self.issue_clusters),
+                **{status.name: sum(c.status == status for c in self.check_ledger) for status in CheckStatus}}
 
     @property
     def critical_clusters(self) -> List[IssueCluster]:

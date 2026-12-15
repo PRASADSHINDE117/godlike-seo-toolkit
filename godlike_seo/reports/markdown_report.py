@@ -34,8 +34,8 @@ class MarkdownReportGenerator:
         # Status Banner
         if report.audit_status in ("INDEXATION_BLOCKED", "CRITICAL_BLOCKED"):
             lines.append(f"> [!CAUTION]\n> **CRITICAL RELEASE BLOCKER:** {report.status_message}\n")
-        elif report.audit_status == "STAGING_PROTECTED":
-            lines.append(f"> [!NOTE]\n> **STAGING ENVIRONMENT DETECTED:** {report.status_message}\n")
+        elif report.audit_status in ("STAGING_PROTECTED", "DEVELOPMENT_PROTECTED"):
+            lines.append(f"> [!NOTE]\n> **NON-PRODUCTION ENVIRONMENT:** {report.status_message}\n")
         elif report.audit_status == "INSUFFICIENT_COVERAGE":
             lines.append(f"> [!WARNING]\n> **INSUFFICIENT CRAWL COVERAGE:** {report.status_message}\n")
         elif report.audit_status == "INDEXATION_WARNING":
@@ -79,13 +79,13 @@ class MarkdownReportGenerator:
         # 3.5 Deterministic Check Execution Ledger
         if getattr(report, "check_ledger", None):
             lines.append(f"## 📋 Deterministic Check Execution Ledger ({len(report.check_ledger)} Rules)")
-            lines.append("| Rule ID | Category | Title | Status | Execution Evidence |")
+            lines.append("| Rule ID and version | Category | Title | Status | Execution Evidence |")
             lines.append("| :--- | :--- | :--- | :---: | :--- |")
             for cr in report.check_ledger:
                 st = cr.status.value.upper() if hasattr(cr.status, "value") else str(cr.status).upper()
                 cat_str = cr.category.value.replace("_", " ").title() if hasattr(cr.category, "value") else str(cr.category).title()
                 aff_str = f" ({cr.affected_count} affected)" if cr.affected_count > 0 else ""
-                lines.append(f"| `{cr.rule_id}` | {cat_str} | **{cr.title}** | `{st}` | {cr.evidence}{aff_str} |")
+                lines.append(f"| `{cr.rule_id}` v{cr.rule_version} | {cat_str} | **{cr.title}** | `{st}` | {cr.evidence}{aff_str} |")
             lines.append("")
 
         # 4. Action Plan for Developers
@@ -205,4 +205,6 @@ class MarkdownReportGenerator:
                 lines.append(t.playwright_test_code)
                 lines.append("")
 
+        lines.extend(["", "## Audit coverage", "", "| Metric | Value |", "|---|---|"])
+        lines.extend(f"| {k} | {v} |" for k, v in report.shared_metrics().items())
         return "\n".join(lines)
